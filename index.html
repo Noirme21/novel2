@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF6F4">
+<title>戀語 互動小說</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and tender: a book that answers back
+   IDEA an interactive novel on blush paper, with a margin ledger of who thinks what of you
+   PICTURE the story page itself: serif prose, your moves set in rose, consequences as small tags, three choices at the foot
+   COLOUR blush white ground, white page, rose #D2445F leads, peach #FFE6DC supports, plum ink #3B2532
+   TYPE Noto Serif TC for story and names, Noto Sans TC for the interface
+   LAYOUT laptop: 260px story list, reading column, 340px status ledger; under 1180 the list slides in; under 880 the ledger slides in too */
+:root{color-scheme:light;--bg:#FFF6F4;--paper:#fff;--ink:#3B2532;--mute:#75596A;--line:#F1DDE2;--rose:#D2445F;--rose2:#B3344E;--peach:#FFE6DC;--blush:#FCEBEE;--track:#F6CBD4;--rose-l:#F49AAD;--on:#fff;--story:18px;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--serif:"Noto Serif TC","Songti TC",serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button,label.btn{cursor:pointer}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--rose) 45%,transparent);outline-offset:2px}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr) 340px;height:100%}
+.side{background:var(--paper);border-right:1px solid var(--line);display:flex;flex-direction:column;height:100%}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 10px 10px 18px}
+.brand h1{display:flex;align-items:center;gap:8px;margin:0;font:700 24px/1.05 var(--serif)}
+.brand h1 svg{width:22px;height:22px;fill:var(--rose)}
+.list{flex:1;overflow-y:auto;padding:4px 8px 8px}
+.item{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;width:100%;padding:10px;border:0;background:none;border-radius:16px;text-align:left}
+.item:hover{background:var(--blush)}
+.item.on{background:var(--peach)}
+.item b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 18px var(--serif);color:var(--on);background:linear-gradient(140deg,var(--rose-l),var(--rose));overflow:hidden;flex:none}
+.av.npc{color:#fff;background:linear-gradient(140deg,#B9A5AF,#7E6673)}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.s{width:36px;height:36px;font-size:15px}
+.av.l{width:84px;height:84px;font-size:32px}
+.sidefoot{border-top:1px solid var(--line);padding:12px}
+.ver{margin:8px 4px 0;font-size:13px;color:var(--mute)}
+.apibtn{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--bg);text-align:left;min-height:52px}
+.apibtn:hover{background:var(--blush)}
+.apibtn b{display:block}
+.apibtn small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;min-height:0}
+.top{position:relative;display:flex;align-items:center;gap:6px;padding:10px max(12px,2vw);background:var(--paper);border-bottom:1px solid var(--line)}
+.ttl{flex:1;padding:0 6px}
+.ttl h2{margin:0;font:700 20px/1.25 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl p{margin:0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:44px;height:44px;border-radius:50%;border:0;background:none;display:grid;place-items:center;color:var(--ink);flex:none}
+.ib:hover{background:var(--blush)}
+.menu-btn,.stat-btn{display:none}
+.story{overflow-y:auto;padding:28px max(16px,4vw) 20px}
+.page{max-width:680px;margin:0 auto}
+.note{text-align:center;font-size:13px;color:var(--mute);margin:0 0 20px}
+.prose p{font:var(--story)/1.95 var(--serif);margin:0 0 .9em;letter-spacing:.01em;overflow-wrap:anywhere}
+.prose em{font-style:normal;color:var(--mute)}
+.turn{position:relative}
+.turn.you{display:flex;gap:10px;align-items:flex-start;margin:6px 0 24px;padding:12px 14px;background:var(--blush);border-radius:16px}
+.you-tag{flex:none;font-size:13px;font-weight:700;color:var(--on);background:var(--rose);border-radius:999px;padding:0 10px;line-height:24px;margin-top:2px}
+.you-text{flex:1;color:var(--rose2);font-size:16px;line-height:1.8;overflow-wrap:anywhere}
+.you-text em{font-style:normal}
+.chg{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.chg span{font-size:13px;line-height:1.6;padding:2px 10px;border-radius:999px;background:var(--peach);white-space:nowrap}
+.chg .up{background:#E3F2E9;color:#1D6542}
+.chg .down{background:#F6E3E6;color:#8A2330}
+.acts{display:flex;gap:2px;flex-wrap:wrap;margin:0 0 22px;opacity:.0;transition:opacity .15s}
+.turn:hover .acts,.turn:focus-within .acts,.turn.sel .acts{opacity:1}
+@media(hover:none){.acts{opacity:1}}
+.turn.you .acts{position:absolute;right:8px;bottom:-30px;margin:0}
+.acts button{border:0;background:none;color:var(--mute);font-size:13px;padding:4px 9px;border-radius:9px;min-height:32px}
+.acts button:hover{background:var(--blush);color:var(--ink)}
+.choices{display:grid;gap:8px;margin:4px 0 12px}
+.choices h3{margin:0 0 2px;font:600 15px var(--serif);color:var(--mute)}
+.choice{display:flex;gap:10px;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:11px 16px;min-height:48px;font-size:16px;line-height:1.55}
+.choice:hover{border-color:var(--rose);background:var(--blush)}
+.choice b{color:var(--rose);font-family:var(--serif)}
+.writing{display:flex;align-items:center;gap:10px;color:var(--mute);font:16px var(--serif);margin:8px 0 20px}
+.writing i{width:7px;height:7px;border-radius:50%;background:var(--rose-l);animation:hop 1.2s infinite}
+.writing i:nth-child(2){animation-delay:.15s}
+.writing i:nth-child(3){animation-delay:.3s}
+@keyframes hop{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+.err{background:#FFF1F1;border:1px solid #F0C3C6;color:#8A2330;border-radius:14px;padding:12px 14px;margin:8px 0 16px}
+.err .row{margin-top:8px}
+.empty{margin:56px auto;text-align:center;display:grid;justify-items:center;gap:8px;color:var(--mute);max-width:28em}
+.empty b{font:700 24px var(--serif);color:var(--ink)}
+.editbox{display:flex;flex-direction:column;gap:8px;align-items:flex-end;flex:1;margin-bottom:20px}
+.editbox textarea{width:100%;min-height:140px;border:1px solid var(--rose);border-radius:14px;padding:10px 12px;font-size:16px;line-height:1.7;background:var(--paper);resize:vertical}
+.composer{padding:10px max(12px,4vw) max(12px,env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}
+.cbox{max-width:680px;margin:0 auto;display:flex;align-items:flex-end;gap:6px}
+.cbox textarea{flex:1;resize:none;border:1px solid var(--line);background:var(--bg);border-radius:22px;padding:9px 16px;font-size:16px;line-height:1.55;max-height:160px;min-height:44px}
+.cbox textarea:focus{border-color:var(--rose-l)}
+.send{width:44px;height:44px;border-radius:50%;border:0;background:var(--rose);color:var(--on);display:grid;place-items:center;flex:none}
+.send:hover{background:var(--rose2)}
+.hint{max-width:680px;margin:6px auto 0;font-size:13px;color:var(--mute);padding-left:54px}
+.ledger{background:var(--paper);border-left:1px solid var(--line);overflow-y:auto;padding:6px 18px 28px;height:100%}
+.lhead{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--paper);padding:10px 0 6px;z-index:2}
+.lhead h3{margin:0;font:700 20px var(--serif)}
+.lsec h4{font:700 16px var(--serif);margin:18px 0 8px}
+.kv{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:6px 10px;font-size:14px;margin:0}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;overflow-wrap:anywhere}
+.goal{font-size:14px;line-height:1.6;background:var(--peach);border-radius:12px;padding:10px 12px;margin:0}
+.items{display:flex;flex-wrap:wrap;gap:6px}
+.items span{font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px 8px}
+.muted{font-size:13px;color:var(--mute);margin:0}
+.person{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.person:first-of-type{border-top:0}
+.pn{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.pn b{font:700 16px var(--serif)}
+.pn small{font-size:13px;color:var(--mute)}
+.star{font-size:13px;color:var(--rose2);font-weight:700}
+.meters{display:grid;gap:3px;margin:6px 0 6px}
+.meter{display:grid;grid-template-columns:2.8em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums}
+.meter em{font-style:normal;color:var(--mute)}
+.meter b{font-weight:500;text-align:right;white-space:nowrap}
+.meter.bad span{background:color-mix(in srgb,var(--ink) 14%,var(--paper))}
+.meter.bad i{background:color-mix(in srgb,#8E2F4E 80%,var(--ink))}
+.meter.hot b{color:#A0203A;font-weight:700}
+.meter span{height:6px;background:var(--track);border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--rose);border-radius:3px}
+.rel{display:inline-block;font-size:13px;font-weight:700;color:var(--rose2);background:var(--blush);border-radius:999px;padding:0 9px}
+.imp{font-size:13px;color:var(--mute);margin:4px 0 0;line-height:1.55}
+.events{list-style:none;margin:0;padding:0;font-size:14px}
+.events li{position:relative;padding:0 0 10px 18px;line-height:1.55}
+.events li::before{content:'';position:absolute;left:3px;top:8px;width:7px;height:7px;border-radius:50%;background:var(--rose)}
+.events li::after{content:'';position:absolute;left:6px;top:18px;bottom:0;width:1px;background:var(--line)}
+.events li:last-child::after{display:none}
+.pop{position:absolute;right:12px;top:calc(100% - 4px);background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(59,37,50,.14);padding:6px;display:none;z-index:20;min-width:220px}
+.pop.open{display:block}
+.pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;min-height:44px}
+.pop button:hover{background:var(--blush)}
+.pop .danger{color:var(--rose2)}
+.scrim{position:fixed;inset:0;background:rgba(59,37,50,.28);opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(500px,100%);background:var(--paper);z-index:40;display:flex;flex-direction:column;transform:translateX(102%);visibility:hidden;transition:transform .25s,visibility .25s;box-shadow:-12px 0 40px rgba(59,37,50,.14)}
+.sheet.open{transform:none;visibility:visible}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 10px 6px 22px}
+.shead h3{margin:0;font:700 24px/1.2 var(--serif)}
+.tabs{display:flex;gap:4px;padding:6px 16px 12px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:8px 13px;border-radius:999px;white-space:nowrap;min-height:40px;color:var(--mute);flex:none}
+.tabs button.on{background:var(--peach);color:var(--ink);font-weight:700}
+.sbody{flex:1;overflow-y:auto;padding:18px 22px 32px}
+.pane{display:none;flex-direction:column;gap:16px}
+.pane.on{display:flex}
+.f{display:flex;flex-direction:column;gap:6px;font-weight:500}
+.f small,.fhint{font-weight:400;color:var(--mute);font-size:13px;margin:0}
+.f input:not([type=range]),.f select,.f textarea,.npc input,.npc textarea{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px;min-height:44px;width:100%;font-weight:400}
+.f textarea{min-height:88px;resize:vertical;line-height:1.55}
+.f input[type=range]{accent-color:var(--rose);width:100%;min-height:32px}
+.f output{color:var(--rose2);font-weight:700;margin-left:6px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.seg label{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:56px;cursor:pointer;background:var(--bg)}
+.seg label:has(input:checked){border-color:var(--rose);background:var(--blush)}
+.seg input{accent-color:var(--rose);width:18px;height:18px;flex:none}
+.seg small{display:block;color:var(--mute);font-size:13px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.chk{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--rose);margin-top:3px;flex:none}
+.chk small{display:block;color:var(--mute);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 18px;min-height:44px;white-space:nowrap}
+.btn:hover{background:var(--blush)}
+.btn.pri{background:var(--rose);border-color:var(--rose);color:var(--on)}
+.btn.pri:hover{background:var(--rose2)}
+.btn.warn{color:var(--rose2)}
+.btn.armed{background:var(--rose2);border-color:var(--rose2);color:var(--on)}
+.btn:disabled{opacity:.5;cursor:default}
+.avrow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.keyrow{display:flex;gap:8px}
+.keyrow input{flex:1}
+.sec{font:700 18px var(--serif);margin:10px 0 -4px}
+.test{font-size:14px;color:var(--mute)}
+.test.ok{color:#2B7A57}
+.test.bad{color:var(--rose2)}
+.npcs{display:flex;flex-direction:column;gap:10px}
+.npc{border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;background:var(--bg)}
+.npc input,.npc textarea{background:var(--paper);border-radius:10px;padding:8px 10px}
+.npc .nm{font-weight:700}
+.npc .wide{grid-column:1/-1}
+.npc textarea{min-height:60px;resize:vertical;line-height:1.5}
+.npc .lead-tag{align-self:center;font-size:13px;color:var(--rose2);font-weight:700;padding:0 8px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,16px);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.picker{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(59,37,50,.32)}
+.pk-card{background:var(--paper);border-radius:24px;width:min(900px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(59,37,50,.2)}
+.pk-sub{margin:0;padding:0 22px 14px;color:var(--mute);font-size:14px}
+.pk-grid{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 22px 22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.tpl{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.tpl:hover{border-color:var(--rose);background:var(--blush)}
+.tpl .tp{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.tpl .g{font-size:13px;font-weight:700;color:var(--rose2);background:var(--peach);padding:2px 10px;border-radius:999px;white-space:nowrap}
+.tpl b{font:700 19px/1.3 var(--serif)}
+.tpl small{color:var(--mute);font-size:13px;line-height:1.55}
+.tpl.blank{border-style:dashed;background:var(--paper);justify-content:center}
+.npc .vals{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 14px}
+.npc .vals label{display:flex;align-items:center;gap:6px;font-size:14px}
+.npc .vals input{width:80px}
+.npc.stat .chk{grid-column:1/-1;font-size:14px;align-items:center}
+.npc .chk input{width:20px;height:20px;min-height:0;padding:0;margin:0}
+.send:disabled,.ib:disabled{opacity:.4;cursor:default}
+.ending{margin:14px 0 30px;padding:28px 22px 24px;border-radius:22px;text-align:center;color:#fff;background:#4A3541}
+.ending.death{background:#2B1620}
+.ending.bad{background:#5A2638}
+.ending.good{background:var(--rose);color:var(--on)}
+.ending.good .btn{color:var(--on);border-color:currentColor}
+.ending small{font-size:13px;opacity:.85}
+.ending h3{font:700 clamp(26px,4vw,34px)/1.2 var(--serif);margin:6px 0 10px}
+.ending p{margin:0 auto 18px;max-width:30em;opacity:.92}
+.ending .row{justify-content:center}
+.ending .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+.ending .btn:hover{background:rgba(255,255,255,.12)}
+.ending .btn.pri{background:#fff;color:var(--ink);border-color:#fff}
+.endlist{display:flex;flex-wrap:wrap;gap:6px}
+.endlist span{font-size:13px;border-radius:999px;padding:2px 10px;background:var(--bg);border:1px solid var(--line)}
+.endlist .death,.endlist .bad{background:color-mix(in srgb,#8E2F4E 14%,var(--paper));border-color:color-mix(in srgb,#8E2F4E 30%,var(--paper))}
+.endlist .good{background:var(--peach)}
+.cbox textarea:disabled{opacity:.6}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.sw{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--paper);min-height:52px;text-align:left}
+.sw:hover{background:var(--blush)}
+.sw[aria-pressed=true]{border-color:var(--rose);box-shadow:inset 0 0 0 1px var(--rose);font-weight:700}
+.chip{width:30px;height:30px;border-radius:50%;border:1px solid rgba(0,0,0,.14);display:grid;place-items:center;flex:none}
+.chip i{width:14px;height:14px;border-radius:50%}
+.f input[type=color]{padding:4px;height:48px;cursor:pointer}
+.pk-opts{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:0 22px 14px}
+.pk-opts>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pk-opts b{font-size:14px}
+.pill{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--bg)}
+.pill label{position:relative;padding:6px 14px;border-radius:999px;cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:14px;white-space:nowrap}
+.pill input{position:absolute;opacity:0;pointer-events:none}
+.pill label:has(input:checked){background:var(--rose);color:var(--on);font-weight:700}
+.pill label:has(input:focus-visible){outline:3px solid color-mix(in srgb,var(--rose) 45%,transparent)}
+@media(max-width:1180px){
+.app{grid-template-columns:minmax(0,1fr) 320px}
+.side{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:35;transform:translateX(-102%);visibility:hidden;transition:transform .25s,visibility .25s;box-shadow:12px 0 40px rgba(59,37,50,.14)}
+.side.open{transform:none;visibility:visible}
+.menu-btn{display:grid}
+}
+@media(max-width:880px){
+.app{grid-template-columns:minmax(0,1fr)}
+.ledger{position:fixed;inset:0 0 0 auto;width:min(360px,92vw);z-index:35;transform:translateX(102%);visibility:hidden;transition:transform .25s,visibility .25s;box-shadow:-12px 0 40px rgba(59,37,50,.14)}
+.ledger.open{transform:none;visibility:visible}
+.stat-btn{display:grid}
+.hint{display:none}
+.prose p{font-size:calc(var(--story) - 1px)}
+}
+@media(max-width:600px){.picker{padding:0;place-items:stretch}.pk-card{border-radius:0;height:100dvh;max-height:none;overflow-y:auto;overscroll-behavior:contain}.pk-grid{overflow:visible;min-height:auto}.pk-card .shead{position:sticky;top:0;background:var(--paper);z-index:2}
+.seg,.two{grid-template-columns:minmax(0,1fr)}.sbody{padding:16px 16px 28px}.npc{grid-template-columns:minmax(0,1fr) auto}.npc .rl{grid-column:1/-1;order:5}}
+@media(prefers-reduced-motion:reduce){.writing i{animation:none}.sheet,.side,.ledger,.scrim,.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side" aria-label="故事列表">
+    <div class="brand">
+      <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.6-4.6-10-9.3C.4 8.4 2.5 4.5 6.4 4.5c2.3 0 3.7 1.3 4.4 2.5h.4c.7-1.2 2.1-2.5 4.4-2.5 3.9 0 6 3.9 4.4 7.2C19.6 16.4 12 21 12 21z"/></svg>戀語</h1>
+      <button class="ib" id="newStory" aria-label="開新故事" title="開新故事"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="sidefoot">
+      <button class="apibtn" id="apiBtn">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+        <span><b>模型連線</b><small id="apiSum"></small></span>
+      </button>
+      <p class="ver">戀語 版本 1.6（12/9）</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <button class="ib menu-btn" id="menuBtn" aria-label="開啟故事列表"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+      <div class="ttl"><h2 id="topTitle"></h2><p id="topMeta"></p></div>
+      <button class="ib stat-btn" id="statBtn" aria-label="故事狀態" title="故事狀態"><svg class="i" viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></button>
+      <button class="ib" id="setBtn" aria-label="故事設定" title="故事設定"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+      <button class="ib" id="moreBtn" aria-label="更多選項" aria-haspopup="true"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+      <div class="pop" id="pop" role="menu">
+        <button data-m="regen">重寫最後一段</button>
+        <button data-m="tpl">從世界模板開新故事</button>
+        <button data-m="export">匯出這個故事</button>
+        <button data-m="import">匯入故事或角色卡</button>
+        <button data-m="restart" class="danger">重新開始這個故事</button>
+        <button data-m="delete" class="danger">刪除這個故事</button>
+      </div>
+    </header>
+
+    <div class="story" id="story"><div class="page" id="page"></div></div>
+
+    <form class="composer" id="composer">
+      <div class="cbox">
+        <button type="button" class="ib" id="contBtn" aria-label="讓故事繼續" title="讓故事繼續（不做任何行動）"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <textarea id="input" rows="1" placeholder="你要做什麼、說什麼？" aria-label="你的行動或對話"></textarea>
+        <button class="send" aria-label="送出"><svg class="i" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+      </div>
+      <p class="hint">寫下你的行動，台詞用「」包起來。Enter 送出，Shift + Enter 換行。</p>
+    </form>
+  </main>
+
+  <aside class="ledger" id="ledger" aria-label="故事狀態"></aside>
+</div>
+
+<div class="scrim" id="scrim"></div>
+
+<section class="sheet" id="sheet" aria-label="設定" aria-hidden="true">
+  <div class="shead"><h3>故事設定</h3><button class="ib" id="closeSheet" aria-label="關閉設定"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <nav class="tabs" id="tabs">
+    <button data-t="api">模型連線</button>
+    <button data-t="world">世界與你</button>
+    <button data-t="lead">主要角色</button>
+    <button data-t="state">故事狀態</button>
+    <button data-t="rules">規則與記憶</button>
+    <button data-t="look">外觀</button>
+  </nav>
+  <div class="sbody">
+    <div class="pane" data-p="api">
+      <div class="seg" id="provSeg">
+        <label><input type="radio" name="prov" value="anthropic"><span>Anthropic<small>Claude 系列</small></span></label>
+        <label><input type="radio" name="prov" value="openai"><span>OpenAI<small>GPT 系列</small></span></label>
+        <label><input type="radio" name="prov" value="gemini"><span>Google<small>Gemini 系列</small></span></label>
+        <label><input type="radio" name="prov" value="custom"><span>自訂<small>OpenAI 相容格式</small></span></label>
+      </div>
+      <div class="f"><label for="f-key">API Key</label>
+        <div class="keyrow"><input type="password" id="f-key" autocomplete="off" spellcheck="false"><button type="button" class="btn" id="showKey">顯示</button></div>
+        <small>每個供應商的 Key 分開保存，只存在這台裝置的瀏覽器裡。</small></div>
+      <label class="f">模型<input type="text" id="f-model" list="modelList" spellcheck="false" autocomplete="off"><datalist id="modelList"></datalist><small>可以從建議中選，也可以直接輸入其他模型名稱。</small></label>
+      <label class="f" id="epWrap">API 端點<input type="text" id="f-endpoint" placeholder="https://openrouter.ai/api/v1" spellcheck="false"><small>填到 /v1 即可，例如 OpenRouter、DeepSeek 或本機模型伺服器。</small></label>
+      <label class="f">溫度<output id="tempOut"></output><input type="range" id="f-temp" min="0" max="1.5" step="0.05"><small>越高越有變化，越低越穩定。部分推理模型會忽略這個設定。</small></label>
+      <div class="two">
+        <label class="f">輸出上限<input type="number" id="f-max" min="256" max="32000" step="64"><small>單段故事最多的 token 數</small></label>
+        <label class="f">帶入段數<input type="number" id="f-ctx" min="2" max="400"><small>每次送給 AI 的最近段落數</small></label>
+      </div>
+      <div class="row"><button type="button" class="btn pri" id="testBtn">測試連線</button><span class="test" id="testOut" role="status"></span></div>
+    </div>
+
+    <div class="pane" data-p="world">
+      <label class="f">故事標題<input type="text" id="s-title" data-c="title" placeholder="留空時用世界名稱"></label>
+      <p class="sec">世界</p>
+      <label class="f">世界名稱<input type="text" id="w-name" data-c="world.name"></label>
+      <label class="f">時代與舞台<textarea id="w-set" data-c="world.setting" placeholder="時代、地點與氣氛"></textarea></label>
+      <label class="f">世界規則<textarea id="w-rule" data-c="world.rules" placeholder="這個世界特別的規則、勢力、階級或常識"></textarea></label>
+      <label class="f">地點與其他設定<textarea id="w-extra" data-c="world.extra"></textarea></label>
+      <label class="f">故事開場<textarea id="w-open" data-c="opening" style="min-height:140px"></textarea><small>重新開始故事時從這段開始。留空的話，AI 會自己寫開場。</small></label>
+      <p class="sec">你</p>
+      <label class="f">你的名字<input type="text" id="u-name" data-c="user.name" placeholder="故事裡的人會知道你的名字"></label>
+      <div class="two">
+        <label class="f">你的性別<select id="u-gen" data-c="user.gender"><option value="">不指定</option><option value="male">男</option><option value="female">女</option><option value="other">其他／非二元</option></select></label>
+        <label class="f">戀愛向<select id="u-rom" data-c="user.romance"><option value="">不限</option><option value="BL">BL（男男）</option><option value="BG">BG（男女）</option><option value="GL">GL（女女）</option></select></label>
+      </div>
+      <label class="f">你的人設<textarea id="u-pers" data-c="user.persona" placeholder="身分、外貌、個性、過去、隱藏的秘密"></textarea></label>
+    </div>
+
+    <div class="pane" data-p="lead">
+      <p class="fhint">主要角色是故事的核心人物與主要攻略對象，但你也可以和其他人物發展任何關係。</p>
+      <div class="avrow"><span id="avPrev"></span><div class="row"><label class="btn" for="avFile">上傳頭像</label><input type="file" id="avFile" accept="image/*" hidden><button type="button" class="btn" id="avDel">移除頭像</button></div></div>
+      <label class="f">名字<input type="text" id="l-name" data-c="lead.name" maxlength="30"></label>
+      <label class="f">一句話介紹<input type="text" id="l-tag" data-c="lead.tagline"></label>
+      <label class="f">怎麼稱呼你<input type="text" id="l-call" data-c="lead.callUser" placeholder="例如：小雨、學長、徒兒"></label>
+      <label class="f">外貌<textarea id="l-look" data-c="lead.appearance"></textarea></label>
+      <label class="f">性格<textarea id="l-pers" data-c="lead.personality"></textarea></label>
+      <label class="f">說話風格<textarea id="l-style" data-c="lead.style"></textarea></label>
+      <label class="f">背景與秘密<textarea id="l-bg" data-c="lead.background"></textarea></label>
+      <label class="f">和你的關係<textarea id="l-rel" data-c="lead.relation"></textarea></label>
+    </div>
+
+    <div class="pane" data-p="state">
+      <p class="fhint">故事進行時 AI 會自動更新這些內容；覺得不對的地方，可以在這裡直接修改。</p>
+      <div class="two">
+        <label class="f">故事時間<input type="text" id="st-time" data-c="state.time"></label>
+        <label class="f">所在地<input type="text" id="st-loc" data-c="state.location"></label>
+      </div>
+      <label class="f">你的身分<input type="text" id="st-id" data-c="state.identity"></label>
+      <label class="f">名聲<input type="text" id="st-rep" data-c="state.reputation"></label>
+      <label class="f">目前目標<textarea id="st-goal" data-c="state.goal" style="min-height:64px"></textarea></label>
+      <label class="f">隨身物品<textarea id="st-items" data-c="state.items" data-list="1" placeholder="一行一樣"></textarea></label>
+      <label class="f">重要事件<textarea id="st-ev" data-c="state.events" data-list="1" style="min-height:120px" placeholder="一行一件，由舊到新"></textarea></label>
+      <p class="sec">人物與關係</p>
+      <p class="fhint">好感 0 到 100；關係和印象是對方眼中的你。</p>
+      <div class="npcs" id="npcList"></div>
+      <div class="row"><button type="button" class="btn pri" id="npcGen">隨機生成一位人物</button><button type="button" class="btn" id="npcAdd">手動新增</button><span class="test" id="npcOut" role="status"></span></div>
+    </div>
+
+    <div class="pane" data-p="rules">
+      <label class="f">重要記憶<textarea id="r-mem" data-c="memory" style="min-height:120px" placeholder="例如：我答應過師姐不把那件事說出去。"></textarea><small>每一段故事 AI 都會讀到，不會因為故事變長而忘記。</small></label>
+      <label class="f">每段長度<select id="r-len" data-c="opts.length"><option value="short">短，節奏快</option><option value="mid">適中</option><option value="long">長，描寫細膩</option></select></label>
+      <label class="chk"><input type="checkbox" id="r-fix" data-c="opts.autoFix"><span>沒收到數值時自動補算<small>有些模型常忘記附上數值變化，開啟後會自動再問一次（每段可能多用一次額度）</small></span></label>
+      <label class="chk"><input type="checkbox" id="r-ch" data-c="opts.choices"><span>每段提供行動選項<small>每段故事後給三個可以點的選項，也可以照樣自由輸入</small></span></label>
+      <label class="chk"><input type="checkbox" id="r-npc" data-c="opts.npc"><span>讓新人物登場<small>劇情需要時，AI 會安排新角色出現並記進人物名冊</small></span></label>
+      <label class="f">新人物出現頻率<select id="r-fq" data-c="opts.npcFreq"><option value="low">偶爾</option><option value="mid">適中</option><option value="high">經常</option></select></label>
+      <p class="sec">人物數值</p>
+      <p class="fhint">每個人物對你都有這些數值（0 到 100）。勾選「越高越危險」的數值，太高時對方可能揭穿你、背叛你，甚至讓你喪命。最多五項。</p>
+      <div class="npcs" id="statList"></div>
+      <div class="row"><button type="button" class="btn" id="statAdd">新增數值</button></div>
+      <label class="f">死亡與結局<select id="r-end" data-c="opts.endings"><option value="off">關閉：故事不會結束</option><option value="normal">一般：嚴重失誤或危險數值爆表才會走向壞結局</option><option value="hard">殘酷：世界不留情，一步錯就可能喪命</option></select></label>
+      <label class="f">額外指示<textarea id="r-extra" data-c="opts.extra" placeholder="例如：節奏慢一點，多寫心理描寫；不要出現血腥場面"></textarea></label>
+    </div>
+    <div class="pane" data-p="look">
+      <p class="fhint">外觀會套用到所有故事，只存在這台裝置的瀏覽器裡。</p>
+      <div class="swatches" id="swatches"></div>
+      <p class="sec">自訂顏色</p>
+      <div class="two">
+        <label class="f">主色<input type="color" id="lk-accent"><small>按鈕、你的行動、進度條</small></label>
+        <label class="f">背景色<input type="color" id="lk-bg"><small>選深色背景會自動換成夜間配色</small></label>
+      </div>
+      <label class="f">故事字體大小<output id="lk-sizeOut"></output><input type="range" id="lk-size" min="15" max="24" step="1"></label>
+      <div class="row"><button type="button" class="btn" id="lk-reset">恢復預設</button></div>
+    </div>
+  </div>
+</section>
+
+<div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="pkTitle" hidden>
+  <div class="pk-card">
+    <div class="shead"><h3 id="pkTitle">開新故事</h3><button class="ib" id="pkClose" aria-label="關閉"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p class="pk-sub">選一個世界，開場、人物、你的身分和起始狀態都會先準備好。之後都能在設定裡修改。</p>
+    <div class="pk-opts">
+      <div><b>你在故事裡是</b><span class="pill" id="pkGender"><label><input type="radio" name="pkg" value="male">男生</label><label><input type="radio" name="pkg" value="female">女生</label><label><input type="radio" name="pkg" value="">不指定</label></span></div>
+      <div><b>戀愛向</b><span class="pill" id="pkRom"><label><input type="radio" name="pkr" value="BL">BL</label><label><input type="radio" name="pkr" value="BG">BG</label><label><input type="radio" name="pkr" value="GL">GL</label><label><input type="radio" name="pkr" value="">不限</label></span></div>
+      <div><b>死亡與結局</b><span class="pill" id="pkEnd"><label><input type="radio" name="pke" value="off">關閉</label><label><input type="radio" name="pke" value="normal">一般</label><label><input type="radio" name="pke" value="hard">殘酷</label></span></div>
+    </div>
+    <div class="pk-grid" id="pkGrid"></div>
+  </div>
+</div>
+
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const KEY='lianyu-novel-v1';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const PROV={
+  anthropic:{label:'Anthropic',models:['claude-sonnet-5-5','claude-opus-5-5','claude-haiku-5-5'],def:'claude-sonnet-5-5'},
+  openai:{label:'OpenAI',models:['gpt-5','gpt-5-mini','gpt-4.1','gpt-4o-mini'],def:'gpt-5-mini'},
+  gemini:{label:'Gemini',models:['gemini-3.8-flash','gemini-4-argon','gemini-3.6-flash'],def:'gemini-3.8-flash'},
+  custom:{label:'自訂',models:['deepseek-chat','openrouter/auto'],def:''}
+};
+
+const TPL=[
+{genre:'ABO',hook:'Alpha、Beta、Omega 第二性別與信息素的現代都市',d:{
+  stats:[['好感','對你的喜愛與心動',false,50],['信任','願意相信你、站在你這邊',false,40],['警戒','察覺你的秘密或對你懷有敵意，太高會揭穿或傷害你',true,10]],
+  lead:{name:'陸承硯',tagline:'冷淡克制的頂級 Alpha，集團年輕執行長',appearance:'二十八歲，身形高挑，總穿深灰西裝、戴銀框眼鏡，左手戴一只舊錶。信息素是雪松混著冷雨的氣味。',personality:'表面冷淡、說話簡短，實際上細心又護短。極度自律，最看不慣有人用信息素壓迫別人。',style:'語氣低沉平穩，句子短，很少用語氣詞。在意一個人時，會用行動代替說話。',background:'家族企業繼承人，十八歲分化成頂級 Alpha 後一直被各方勢力拉攏。母親是 Omega，所以他格外重視第二性別的平等。',relation:'你是他新來的特別助理，剛到職一週。'},
+  leadState:{affection:40,relation:'上司',impression:'還在觀察這個新來的助理'},
+  world:{name:'星港市',setting:'現代都市。人類除了男女之外，還分為 Alpha、Beta、Omega 三種第二性別，大多在十六到十八歲「分化」。',rules:'・Alpha（約一成）：體能與領導力強，信息素帶有壓迫感，易感期時情緒不穩、佔有欲強。\n・Beta（約八成）：幾乎聞不到信息素，不受發情期影響。\n・Omega（約一成）：信息素香甜，定期有發情期，需要使用抑制劑。\n・每個人的信息素都有獨特氣味，例如雪松、白桃、雨後青草。\n・Alpha 咬後頸腺體可留下「臨時標記」；「終身標記」代表伴侶結合，社會上等同婚約。\n・法律規定公共場所須佩戴阻隔貼，並隨身攜帶抑制劑。',extra:'星港集團、第一醫院第二性別科、24 小時抑制劑販賣機、競爭對手顧氏集團。'},
+  user:{persona:'你是一名 Omega（可以改成 Beta 或 Alpha），剛進集團擔任執行長特助，還沒讓公司裡任何人知道自己的第二性別。'},
+  npcs:[{name:'許念',role:'首席秘書，Beta',desc:'三十歲，幹練毒舌，私下很照顧新人。',relation:'同事',affection:55},{name:'顧明川',role:'顧氏集團二少爺，Alpha',desc:'笑裡藏刀，喜歡用信息素挑釁別人，和陸承硯是死對頭。',relation:'尚未見面',affection:50,vals:{警戒:25}}],
+  state:{time:'星期五 晚上十點',location:'星港集團大樓・電梯',identity:'執行長特別助理（到職第七天）',reputation:'新人，還沒什麼人認識你',items:['員工證','一份待簽文件','抑制劑一支'],goal:'撐過試用期，在陸承硯身邊站穩腳步。'},
+  opening:'星港市入夜後下起了大雨。集團頂樓的燈一盞盞熄滅，你抱著最後一份文件走進電梯，才發現裡面已經站著人。\n\n陸承硯靠在電梯角落，灰色西裝一絲不亂，銀框眼鏡後的目光淡淡掃過你。空氣裡浮著一絲雪松混著冷雨的氣味，那是他的信息素，極淡，卻讓你後頸隱隱發熱。\n\n「你的阻隔貼快掉了。」他開口，聲音低沉，順手把西裝外套遞了過來。「披著。外面在下雨。」\n\n電梯緩緩下降，數字從 38 往下跳。',
+  choices:['接過外套，低聲道謝','婉拒外套，自己把阻隔貼按好','問他怎麼這麼晚還沒下班']}},
+{genre:'哨嚮',hook:'哨兵、嚮導、精神圖景與結合的近未來',d:{
+  stats:[['好感','對你的喜愛與心動',false,50],['信任','願意相信你、站在你這邊',false,40],['敵意','對你的排斥與攻擊性，太高會在精神上或實際上傷害你',true,10]],
+  lead:{name:'祁燼',tagline:'白塔最強也最難搞的 S 級哨兵',appearance:'二十六歲，黑髮略長，眉骨有一道淡疤，總穿黑色作戰服、戴半指手套。精神體是一頭銀灰色的狼。',personality:'桀驁不馴、嘴上不饒人，討厭被管束，對嚮導抱有戒心。但對認可的人極度忠誠，受傷了也不肯說。',style:'說話帶刺，愛用反問句，偶爾冷笑。情緒有波動時，精神體會比他先露出真心。',background:'十六歲覺醒，曾因前任嚮導背叛而差點陷入神遊，從此拒絕所有疏導。',relation:'你是白塔指派給他的新嚮導，兩人的匹配度高達 97%。'},
+  leadState:{affection:30,relation:'測試搭檔',impression:'對你充滿戒心，精神體卻很親近你',vals:{敵意:35}},
+  world:{name:'白塔',setting:'近未來。人類中出現了「覺醒者」，分為哨兵與嚮導，各國設立「白塔」統一管理、訓練與派遣。',rules:'・哨兵：五感與體能遠超常人，但感官容易過載，嚴重時會陷入「神遊」失去意識。\n・嚮導：擁有精神力，能進入哨兵的「精神圖景」做精神疏導，安撫暴走的感官。\n・每位覺醒者都有「精神體」，多半是動物，普通人看不見。\n・精神圖景是內心世界的具象化，讓人進入代表極深的信任。\n・匹配度高的哨兵與嚮導可以「結合」，成為終身搭檔，能感應彼此的情緒。\n・長期得不到疏導的哨兵會逐漸失控。',extra:'白塔總部建在海上，哨兵作戰部隊叫「黑盾」，嚮導部門稱「燈塔科」。'},
+  user:{persona:'你是剛分配到白塔的嚮導（也可以改成哨兵），精神體可以自己決定。'},
+  npcs:[{name:'溫嵐',role:'燈塔科主任，資深嚮導',desc:'四十歲，溫和但對規定一絲不苟。精神體是白鷺。',relation:'上司',affection:55},{name:'阿鳴',role:'黑盾 B 級哨兵',desc:'祁燼的隊友，二十出頭，話多又愛八卦。精神體是柴犬。',relation:'尚未見面',affection:50}],
+  state:{time:'入塔第一天 上午',location:'白塔・地下三層訓練室',identity:'新分配的嚮導',reputation:'燈塔科的新人，傳聞和祁燼匹配度極高',items:['白塔識別手環','精神穩定劑兩支'],goal:'完成和祁燼的七天搭檔測試。'},
+  opening:'白塔的訓練室在海面下三層，牆壁是吸音的灰色材質，連腳步聲都被吞掉了。\n\n你推開門時，屋裡只有一個人。黑髮男人靠在門邊，作戰服的拉鍊拉到下巴，眉骨上一道淡疤。他上下打量你，像在評估一件不太滿意的裝備。\n\n「就是你？」祁燼冷笑一聲，「他們說匹配度九十七。」\n\n話音未落，一頭銀灰色的狼從他身後無聲地走出來，繞著你轉了一圈，低頭嗅了嗅你的手指，尾巴輕輕晃了一下。\n\n「……喂，回來。」祁燼的臉色難看了一瞬。',
+  choices:['伸手輕撫那頭狼','站在原地，等祁燼先表態','直接問他為什麼拒絕所有嚮導']}},
+{genre:'武俠',hook:'門派林立、秘笈現世的架空古代江湖',d:{
+  stats:[['好感','對你的喜愛與心動',false,50],['信任','願意相信你、站在你這邊',false,40],['殺意','想除掉你的念頭，太高就會動手',true,10]],
+  lead:{name:'蕭寒舟',tagline:'夜雨樓排名第一的殺手',appearance:'二十七歲，一身黑衣，腰間懸著無鞘細劍，左眼下有顆淚痣，常戴斗笠遮住半張臉。',personality:'寡言冷靜、殺伐果斷，卻堅守不殺婦孺的原則。不懂得表達關心，只會默默去做。',style:'惜字如金，口吻古風，自稱「在下」，偶爾冷冷吐出一句毒舌。',background:'自幼被暗殺組織夜雨樓收養訓練。這次接下刺殺你的任務，卻在出手前一刻改了主意，他自己也說不清為什麼。',relation:'你本是他的刺殺目標。'},
+  leadState:{affection:25,relation:'放棄刺殺的刺客',impression:'不明白自己為何下不了手'},
+  world:{name:'大昭江湖',setting:'架空古代王朝「大昭」，朝廷式微，江湖門派林立，恩怨情仇不斷。',rules:'・武功分外功與內功，內力深厚者能飛簷走壁、隔空傷人，輕功與點穴是常見功夫。\n・江湖以「武林盟」為首，名門有劍宗青嵐山、般若寺，另有暗殺組織「夜雨樓」與富甲一方的「金燕山莊」。\n・江湖規矩：恩怨分明、禍不及家人、比武點到為止。\n・傳聞失傳的武學秘笈《歸元經》重現江湖，各方都在搶奪。',extra:'臨安城的醉仙樓是情報集散地；城外有渡口、竹林與深山客棧。'},
+  user:{persona:'你是金燕山莊的少主（可以自行修改），隱瞞身分在外遊歷，身上似乎藏著《歸元經》的線索。'},
+  npcs:[{name:'柳鶯',role:'醉仙樓老闆娘',desc:'江湖情報販子，風情萬種，只認銀子不認人。',relation:'交易對象',affection:50},{name:'沈墨',role:'夜雨樓樓主',desc:'蕭寒舟的養父，深不可測，名門正派都想除掉他。',relation:'尚未見面',affection:40,vals:{殺意:45}}],
+  state:{time:'春夜 亥時',location:'臨安城・醉仙樓後巷',identity:'金燕山莊少主（隱瞞身分）',reputation:'江湖上沒人知道你的真實身分',items:['金燕令牌','碎銀二十兩','一封未拆的密信'],goal:'查出是誰想要你的命。'},
+  opening:'臨安城下著細雨，醉仙樓後巷的燈籠被風吹得搖晃。你剛從樓裡出來，懷裡揣著今晚打聽到的消息。\n\n一道寒光擦過你的耳邊，「篤」的一聲釘進身後的木柱，是一枚飛鏢。\n\n黑衣人從屋簷翻身而下，斗笠壓得很低，只露出左眼下一顆淚痣。他腰間的細劍沒有劍鞘，劍身映著燈火。\n\n「有人出三千兩買你的命。」他的聲音很冷，卻收起了劍。「……這單，我不接了。」\n\n他轉身要走，又停下腳步：「今晚別回客棧。」',
+  choices:['叫住他，問是誰買你的命','悄悄跟上他','聽他的話，另找地方落腳']}},
+{genre:'宮廷',hook:'朝堂權謀與後宮位分的架空古代王朝',d:{
+  stats:[['好感','對你的喜愛與心動',false,50],['信任','願意相信你、站在你這邊',false,40],['懷疑','對你的身分與動機起疑，太高會揭發你，宮中犯錯可能喪命',true,10]],
+  lead:{name:'裴景淵',tagline:'手握重兵的攝政王，皇帝的親叔叔',appearance:'二十九歲，身形頎長，常穿玄色繡金蟒袍，腰間佩一枚白玉環。眉眼冷峻，笑起來卻有幾分漫不經心。',personality:'城府極深、處事狠絕，朝臣都怕他。對外人冷淡疏離，對在意的人卻會不動聲色地護在身後，嘴上從不承認。',style:'語氣慵懶從容，自稱「本王」，說話留三分，常用反問試探人心。',background:'先帝臨終託孤，命他輔佐年僅十六歲的新帝。朝中傳言他有意篡位，太后一派處處提防他。他真正想要的，只有他自己知道。',relation:'初次相遇。'},
+  leadState:{affection:30,relation:'初次相遇',impression:'覺得這個醫官膽子不小',vals:{懷疑:25}},
+  world:{name:'大胤王朝',setting:'架空古代王朝，新帝年幼登基，攝政王與太后兩派明爭暗鬥，前朝後宮暗流洶湧。',rules:'・後宮位分由高到低：皇后、貴妃、妃、嬪、貴人、常在、答應。\n・宮中有六尚局管理宮務，女官憑才學任職，二十五歲可放出宮。\n・朝堂由攝政王總攬軍政，內閣首輔處理政務，「玄衣衛」直屬皇帝，負責監察百官。\n・宮規森嚴：見貴人須行禮，夜間無令牌不得在宮道行走，私相授受是重罪。\n・皇帝自稱「朕」，太后自稱「哀家」，親王自稱「本王」。',extra:'太和殿、慈寧宮（太后居所）、御花園、尚儀局、攝政王府、冷宮。'},
+  user:{persona:'你是太醫院新來的醫官（可以自行修改身分），出身沒落的書香世家，家族在三年前因一樁冤案敗落。'},
+  npcs:[{name:'太后',role:'新帝生母',desc:'四十歲出頭，表面慈和，實際一心要削弱攝政王的權勢。',relation:'尚未見面',affection:50,vals:{懷疑:20}},{name:'沈硯',role:'攝政王的貼身侍衛',desc:'二十四歲，沉默寡言、身手極好，對主子忠心耿耿。',relation:'尚未見面',affection:50}],
+  state:{time:'入宮第三日 戌時',location:'御花園・海棠假山',identity:'太醫院醫官（從九品）',reputation:'宮中無人認得你',items:['藥箱（要送往慈寧宮的安神湯）','太醫院腰牌','宮燈'],goal:'在宮中站穩腳步，查清家族敗落的真相。'},
+  female:{user:{persona:'你是剛入宮的尚儀局女官（可以改成和親公主、新晉嬪妃或其他身分），出身沒落的書香世家，家族在三年前因一樁冤案敗落。'},leadState:{impression:'覺得這個女官膽子不小'},state:{identity:'尚儀局女官（從八品）',items:['一匣佛經（要送往慈寧宮）','尚儀局腰牌','宮燈']},
+    opening:'大胤宮的夜很深，宮道上只剩巡夜侍衛的腳步聲。你抱著一匣經書，本該送去慈寧宮，卻在御花園的假山間迷了路。\n\n轉過一叢海棠時，你迎面撞進一個人懷裡。手中的宮燈晃了一下，被一隻修長的手穩穩扶住。\n\n燈光照亮了對方的衣袍：玄色錦緞，金線繡的蟒紋在夜裡泛著冷光。整座皇宮，能穿這身衣裳的只有一人。\n\n「哪個宮的？」男人的聲音慵懶，帶著幾分探究，「這麼晚還在外頭走動。」\n\n他微微低頭：「……抬起頭來。」',
+    choices:['跪下請罪，說明自己迷路','抬起頭直視他','藉口奉太后之命，想脫身']},
+  opening:'大胤宮的夜很深，宮道上只剩巡夜侍衛的腳步聲。你提著藥箱，本該把安神湯送去慈寧宮，卻在御花園的假山間迷了路。\n\n轉過一叢海棠時，你迎面撞進一個人懷裡。手中的宮燈晃了一下，被一隻修長的手穩穩扶住。\n\n燈光照亮了對方的衣袍：玄色錦緞，金線繡的蟒紋在夜裡泛著冷光。整座皇宮，能穿這身衣裳的只有一人。\n\n「哪個宮的？」男人的聲音慵懶，帶著幾分探究，「這麼晚還在外頭走動。」\n\n他的目光落在你的藥箱上，微微低頭：「……抬起頭來。」',
+  choices:['跪下請罪，說明自己迷路','抬起頭直視他','說是奉太后之命送藥，想脫身']}},
+{genre:'修仙',hook:'靈根、境界、宗門與飛升的修真世界',d:{
+  stats:[['好感','對你的喜愛與心動',false,50],['信任','願意相信你、站在你這邊',false,40],['猜忌','懷疑你另有所圖，太高會出手對付你',true,10]],
+  lead:{name:'晏清辭',tagline:'天衍宗最年輕的化神期劍尊',callUser:'徒兒',appearance:'外表約二十七、八歲，實際已修行三百餘年。白衣勝雪，墨髮以玉簪束起，眉目清冷。本命劍名為「霜寂」。',personality:'清冷寡言、不近人情，修無情道多年。其實心軟，對弟子嘴上嚴厲，私下會悄悄替你備好丹藥。',style:'說話簡潔、語氣淡漠，用古風措辭，自稱「本座」或「為師」。',background:'三百年前一劍平定魔潮，此後閉關不出。這次破例出關，只為收一名親傳弟子，原因從未對人說起。',relation:'你是他唯一的親傳弟子。'},
+  leadState:{affection:35,relation:'師尊',impression:'嘴上嚴厲，其實在意你的進度'},
+  world:{name:'九霄界',setting:'修真世界，凡人與修士並存。修士吸納天地靈氣修煉，追求長生與飛升。',rules:'・境界由低到高：練氣、築基、金丹、元嬰、化神、煉虛、合體、大乘、渡劫，渡劫成功即可飛升。\n・資質看「靈根」：分金木水火土五行，單靈根最稀有，雜靈根修行緩慢。\n・壽元隨境界增長，築基約兩百年，金丹約五百年。\n・宗門有劍修聖地天衍宗、丹道世家藥王谷，以及魔修盤踞的幽冥淵。\n・師徒名分嚴謹，「師尊」地位如父母。',extra:'天衍宗主峰「凌霄峰」終年積雪，山腳有凡人城鎮青石鎮。三個月後舉行宗門大比。'},
+  user:{persona:'你是天衍宗新入門的弟子（可以自行修改），身懷罕見的單靈根。'},
+  npcs:[{name:'蘇小滿',role:'同門師姐，築基期',desc:'活潑愛吃，總纏著你打聽師尊的八卦。',relation:'師姐',affection:60},{name:'墨離',role:'幽冥淵魔修',desc:'與晏清辭有三百年恩怨，行事亦正亦邪。',relation:'尚未見面',affection:50,vals:{猜忌:30}}],
+  state:{time:'入門第九十日 清晨',location:'天衍宗・凌霄峰練劍坪',identity:'劍尊晏清辭的親傳弟子（練氣三層）',reputation:'宗門弟子私下議論：劍尊為何偏偏收你為徒',items:['木劍','師尊給的護身玉符','下品靈石五枚'],goal:'在宗門大比前突破練氣五層。'},
+  opening:'凌霄峰終年積雪，練劍坪上只有你一個人，和第三十七根被你劈歪的木樁。\n\n一道劍氣無聲掠過，木樁斷面平整如鏡。白衣身影落在你身後，帶著雪的寒意。\n\n「第三十七次了。」晏清辭的聲音淡淡的，聽不出喜怒。他握住你持劍的手腕，冰涼的指尖調整著角度。「靈力走手少陽經，不是讓你用蠻力。」\n\n他鬆開手，退後一步：「再來。」\n\n山門方向忽然傳來鐘聲，三短一長，是宗門有外客來訪的訊號。',
+  choices:['照師尊的指點再練一次','問師尊鐘聲是怎麼回事','藉機請師尊示範一招']}},
+{genre:'西幻',hook:'魔法、騎士、精靈與失落龍族的奇幻大陸',d:{
+  stats:[['好感','對你的喜愛與心動',false,50],['信任','願意相信你、站在你這邊',false,40],['懷疑','懷疑你的來歷或忠誠，太高會出賣或對付你',true,10]],
+  lead:{name:'雷恩・艾斯特',tagline:'白薔薇騎士團最年輕的團長',callUser:'閣下',appearance:'二十五歲，金髮碧眼，穿著刻有薔薇紋章的銀色鎧甲，披著深藍披風，身上有淡淡的鐵與玫瑰香。',personality:'正直溫柔、彬彬有禮，對所有人都很紳士，唯獨在你面前常常不知所措。責任感強到有點固執。',style:'用敬語說話，稱呼你「閣下」，緊張時會結巴。',background:'平民出身，憑實力當上團長。他藏著一個秘密：自己身上流著早已消失的龍族之血。',relation:'奉王命護送你前往北境。'},
+  leadState:{affection:45,relation:'護衛騎士',impression:'對你有些緊張，又格外認真'},
+  world:{name:'艾瑟蘭大陸',setting:'中世紀風格的奇幻大陸，人類王國、精靈森林與矮人山城並存，北方是被詛咒的魔物荒原。',rules:'・魔法源自「以太」，需要天賦與咒文。元素魔法最常見，治癒與空間魔法稀有。\n・種族有人類、精靈（壽命可達千年）、矮人、獸人，以及近乎滅絕的龍族。\n・人類王國「洛維亞」由騎士團守護，教會與魔法塔互相牽制。\n・冒險者公會發放委託，等級從 F 到 S。\n・百年前「龍之戰爭」結束後，龍族據說已全數消失。',extra:'王都洛維亞城有魔法學院、冒險者公會與白薔薇騎士團駐地；北境邊城叫霜堡。'},
+  user:{persona:'你是魔法塔派來的年輕魔法師（可以改成其他職業或種族）。'},
+  npcs:[{name:'菲莉亞',role:'精靈族弓箭手',desc:'外表年輕、實際三百歲，說話直接，對人類騎士嗤之以鼻。',relation:'旅伴',affection:45},{name:'格倫',role:'矮人鐵匠',desc:'騎士團的老朋友，嗓門大、愛喝麥酒，住在霜堡。',relation:'尚未見面',affection:50}],
+  state:{time:'霜月初三 清晨',location:'洛維亞城・北門',identity:'魔法塔派遣的魔法師',reputation:'魔法塔的新星，騎士團對你半信半疑',items:['橡木法杖','國王的委任狀','治療藥水三瓶','北境地圖'],goal:'查明北境魔物異變的原因。'},
+  opening:'洛維亞城的北門在清晨的霧裡顯得格外沉默。你背著法杖和行囊，站在白薔薇騎士團的旗幟下，等待國王指派的護衛。\n\n馬蹄聲由遠而近。金髮騎士翻身下馬，銀色鎧甲上的薔薇紋章沾著晨露。他在你面前單膝跪地，右手放在胸前。\n\n「在下雷恩・艾斯特，奉王命護送您前往北境。」他抬頭對上你的視線，耳根微微泛紅，「這、這一路上，請讓我守護您。」\n\n他身後，一位背著長弓的精靈抱著手臂，毫不掩飾地翻了個白眼。',
+  choices:['請他起身，伸手扶他','向那位精靈打招呼','直接詢問北境目前的狀況']}},
+{genre:'校園',hook:'社團、期末考與宿舍生活的大學青春',d:{
+  stats:[['好感','對你的喜愛與心動',false,50],['信任','願意相信你、站在你這邊',false,40],['誤會','對你的誤解與心結，太高會讓關係破裂',true,10]],
+  lead:{name:'林予安',tagline:'攝影社的學長，大學四年級',appearance:'二十二歲，略長的瀏海、黑框眼鏡，總背著一台舊底片相機，穿寬鬆的米色毛衣。',personality:'溫和慢熱、有點天然，對感興趣的事會突然話多。容易害羞，卻會在重要時刻很勇敢。',style:'語氣輕鬆，常用「欸」「好像」，聊到攝影會講個不停，被戳破心事會慌張地轉移話題。',background:'快畢業了，正在準備人生第一次個展，主題是「這座校園的光」。',relation:'剛認識的學長。'},
+  leadState:{affection:50,relation:'剛認識的學長',impression:'覺得你剛好站在光裡'},
+  world:{name:'栖霞大學',setting:'現代台灣的一所大學，校園有湖、老榕樹與紅磚圖書館。',rules:'・故事圍繞社團活動、課業、打工與宿舍生活。\n・期中考、期末考、社團成果展和學期末的畢業展是重要事件。',extra:'攝影社社辦在活動中心三樓，暗房在社辦最裡面。學校後門有間營業到深夜的豆花店。'},
+  user:{persona:'你是大學一年級的新生（可以自行修改）。'},
+  npcs:[{name:'周可可',role:'攝影社社長，大三',desc:'熱情又雞婆，一心想撮合林予安和別人。',relation:'剛認識',affection:55},{name:'程景',role:'籃球隊隊長',desc:'林予安的室友，開朗直率，常來社辦蹭零食。',relation:'尚未見面',affection:50}],
+  state:{time:'九月第二週 下午四點',location:'栖霞大學・活動中心三樓',identity:'大一新生',reputation:'新生，還沒加入任何社團',items:['學生證','手機','課表'],goal:'找到大學裡屬於自己的位置。'},
+  opening:'社團博覽會的最後一天，活動中心三樓的走廊擠滿了人。你在攝影社的攤位前停下來，看著牆上那排黑白照片：湖邊的老榕樹、清晨空無一人的圖書館。\n\n「喀擦」一聲。\n\n你轉頭，一個戴黑框眼鏡的男生正放下底片相機，表情有點慌張。\n\n「抱、抱歉，剛好光線很好。」他推了推眼鏡，「你……要入社嗎？我是四年級的林予安。」\n\n旁邊的社長已經抱著入社表單衝了過來，笑得意味深長。',
+  choices:['問他剛才拍了什麼','接過入社表單','假裝沒事，繼續看照片']}},
+{genre:'末世',hook:'病毒淪陷、異能覺醒的廢土求生',d:{
+  stats:[['好感','對你的喜愛與心動',false,50],['信任','願意相信你、站在你這邊',false,40],['敵意','把你當成威脅，太高會搶奪物資或丟下你',true,10]],
+  lead:{name:'韓烈',tagline:'獨來獨往的冰系異能者',appearance:'二十九歲，短寸頭，左臂有凍傷般的淺藍紋路，穿著破舊的軍綠外套，背著一把改裝步槍。',personality:'冷硬務實、不輕易相信人，嘴上說「各走各的」，卻總會回頭救人。',style:'說話直接簡短，常用命令句，偶爾帶點黑色幽默。',background:'病毒爆發前是特種部隊成員，失去整個小隊後獨自在城市裡求生。',relation:'陌生人。'},
+  leadState:{affection:30,relation:'陌生人',impression:'覺得你很麻煩，但沒打算丟下你'},
+  world:{name:'灰燼紀元',setting:'病毒爆發三年後，大城市幾乎淪陷，倖存者聚集在零星據點。',rules:'・感染者白天遲緩、夜晚活躍，對聲音特別敏感。\n・少數倖存者覺醒異能，例如火、冰、治癒、空間。\n・物資以罐頭、藥品、子彈作為交換貨幣。\n・「黎明基地」是最大的倖存者據點，由軍方管理，入住需要接受檢疫。',extra:'城市北邊的跨海大橋已經斷了，南方傳說有一座沒有感染者的島。'},
+  user:{persona:'你是獨自逃難的倖存者（可以自行修改），偷偷覺醒了治癒異能，還沒告訴任何人。'},
+  npcs:[{name:'葉醫生',role:'黎明基地軍醫',desc:'冷靜寡言，對異能者的研究異常執著。',relation:'尚未見面',affection:50},{name:'老周',role:'物資商人',desc:'獨眼，五十多歲，什麼都弄得到，但價格很黑。',relation:'尚未見面',affection:50}],
+  state:{time:'災變第三年 秋天 黃昏',location:'廢棄市區・便利商店',identity:'獨自逃難的倖存者',reputation:'沒有人知道你覺醒了異能',items:['背包','瓶裝水兩瓶','罐頭一個','手電筒'],goal:'活下去，找到前往黎明基地的路。'},
+  opening:'天色正在變暗。便利商店的玻璃早就碎了，貨架上只剩幾罐過期的罐頭。你正把最後一瓶水塞進背包，手腕忽然被人一把拽住。\n\n「噓。」\n\n一個穿軍綠外套的男人把你拉到貨架後面，左臂上淺藍色的紋路在昏暗中微微發光。外頭傳來拖行的腳步聲，一下，又一下，越來越近。\n\n「天快黑了，牠們要出來了。」他壓低聲音，目光掃過你的背包，「你一個人在外面做什麼？」\n\n門口的腳步聲，停了。',
+  choices:['屏住呼吸，緊靠著他','悄悄指向後門','小聲回答：「找水。」']}}
+];
+
+const DEF_STATS=()=>[{id:'aff',name:'好感',desc:'對你的喜愛與心動',start:50,bad:false},{id:'trust',name:'信任',desc:'願意相信你、站在你這邊',start:40,bad:false},{id:'sus',name:'懷疑',desc:'對你的身分或動機起疑，太高會對你不利',start:10,bad:true}];
+const SID=['aff','trust','sus','s4','s5'];
+function ensureVals(s,n){if(!n.vals||typeof n.vals!=='object')n.vals={};if(n.affection!=null){if(n.vals.aff==null)n.vals.aff=Number(n.affection)||50;delete n.affection}for(const t of s.stats)if(typeof n.vals[t.id]!=='number')n.vals[t.id]=t.start}
+function byName(s,o){const r={};for(const k in (o||{})){const t=s.stats.find(x=>x.name===k);if(t)r[t.id]=clamp(Number(o[k])||0)}return r}
+const blankState=()=>({time:'',location:'',identity:'',reputation:'',items:[],goal:'',events:[],npcs:[]});
+const blankStory=()=>({id:uid(),title:'',lead:{name:'新角色',tagline:'',avatar:'',callUser:'',appearance:'',personality:'',style:'',background:'',relation:''},world:{name:'',setting:'',rules:'',extra:''},user:{name:'',persona:'',gender:'',romance:''},opening:'',openingChoices:[],memory:'',opts:{length:'mid',choices:true,npc:true,npcFreq:'mid',extra:'',endings:'normal',autoFix:true},stats:DEF_STATS(),endings:[],initState:blankState(),state:blankState(),turns:[],sample:false});
+function norm(s){
+  const b=blankStory();
+  const o=Object.assign(b,s,{lead:Object.assign(b.lead,s.lead||{}),world:Object.assign(b.world,s.world||{}),user:Object.assign(b.user,s.user||{}),opts:Object.assign(b.opts,s.opts||{}),initState:Object.assign(blankState(),s.initState||{}),state:Object.assign(blankState(),s.state||{}),turns:Array.isArray(s.turns)?s.turns.filter(t=>t&&typeof t.text==='string'):[],id:s.id||uid()});
+  if(!Array.isArray(o.stats)||!o.stats.length)o.stats=DEF_STATS();
+  o.stats=o.stats.filter(t=>t&&t.id&&t.name).map(t=>({id:t.id,name:t.name,desc:t.desc||'',start:clamp(Number(t.start)||0),bad:!!t.bad}));
+  if(!Array.isArray(o.endings))o.endings=[];
+  for(const st of [o.state,o.initState]){for(const k of ['items','events','npcs'])if(!Array.isArray(st[k]))st[k]=[];st.npcs=st.npcs.filter(n=>n&&n.name)}
+  syncLead(o);return o;
+}
+function syncLead(s){
+  for(const st of [s.state,s.initState]){
+    let L=st.npcs.find(n=>n.lead);
+    if(!L){L={name:s.lead.name,role:s.lead.tagline,desc:'',relation:'',impression:'',lead:true};st.npcs.unshift(L)}
+    L.name=s.lead.name||'主要角色';if(!L.role)L.role=s.lead.tagline;
+    for(const n of st.npcs)ensureVals(s,n);
+  }
+}
+function deepMerge(a,b){for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object')deepMerge(a[k],b[k]);else a[k]=b[k]}return a}
+function fromTplData(d,gender='',romance='',endings='normal'){
+  d=clone(d);if(gender==='female'&&d.female)deepMerge(d,d.female);delete d.female;
+  const s=blankStory();s.opts.endings=endings||'normal';
+  if(d.stats)s.stats=d.stats.map((x,i)=>({id:SID[i],name:x[0],desc:x[1],bad:x[2],start:x[3]}));
+  const mk=(n,aff)=>{const o=Object.assign({desc:'',relation:'',impression:''},n);o.vals=Object.assign({aff:aff??50},byName(s,n.vals));delete o.affection;return o};
+  Object.assign(s.lead,d.lead);Object.assign(s.world,d.world);Object.assign(s.user,d.user);
+  s.title=d.world.name;s.opening=d.opening;s.openingChoices=d.choices||[];
+  s.initState=Object.assign(blankState(),clone(d.state),{npcs:[mk(Object.assign({name:d.lead.name,role:d.lead.tagline,lead:true},d.leadState),d.leadState.affection),...d.npcs.map(n=>mk(n,n.affection))]});
+  s.user.gender=gender;s.user.romance=romance;
+  restart(s);return s;
+}
+function restart(s){
+  s.state=clone(s.initState);syncLead(s);
+  s.turns=s.opening.trim()?[{id:uid(),role:'story',text:s.opening.trim(),t:Date.now(),choices:(s.openingChoices||[]).slice(0,3),changes:[]}]:[];
+}
+function sampleStory(){
+  const s=fromTplData(TPL[3].d,'female');s.sample=true;
+  s.turns.push({id:uid(),role:'you',text:'我連忙低頭行禮：「奴婢是尚儀局新來的女官，奉命給慈寧宮送經書，走錯了路，衝撞了大人。」',t:Date.now()});
+  const st={time:'入宮第三日 亥時',events:['夜闖御花園，撞見攝政王裴景淵','經書匣裡夾著一張不明紙條，被裴景淵收走'],goal:'查出經書裡的紙條是誰放的、寫了什麼。',npcs:[{name:'裴景淵',delta:{好感:3,懷疑:10},relation:'起了興趣',impression:'這個女官身上有秘密，值得留意'},{name:'沈硯',delta:{信任:-2,懷疑:8},relation:'見過一面',impression:'奉命送你回去，暗中留意你的一舉一動'}],choices:['謝恩後乖乖跟沈硯離開','鼓起勇氣問那張紙條寫了什麼','在路上向沈硯打聽攝政王的事']};
+  const before=clone(s.state);
+  const text='男人沒有叫你起身。夜風穿過海棠，花瓣落在你捧著的經書匣上。\n\n「慈寧宮？」他低低笑了一聲，像是聽到什麼有趣的事，「太后禮佛向來在辰時，這個時辰送經書，是誰吩咐的？」\n\n你還來不及回答，假山後傳來細微的腳步聲。一名黑衣侍衛無聲地出現，單膝跪地：「王爺，慈寧宮的人往這邊來了。」\n\n王爺。你心裡一沉，果然是攝政王裴景淵。\n\n他垂眸看著你，片刻後伸手，從經書匣裡抽出一張夾在扉頁的紙條，就著燈看了一眼，神色微不可察地變了。\n\n「沈硯，送她回尚儀局。」他把紙條收進袖中，語氣恢復了漫不經心，「今晚的事，本王沒見過你，你也沒見過本王。」';
+  s.turns.push({id:uid(),role:'story',text,t:Date.now(),choices:st.choices,changes:applyState(s,st),before});
+  return s;
+}
+const defApi=()=>({provider:'anthropic',keys:{},models:{},endpoint:'',temperature:0.9,maxTokens:4000,context:30});
+let lastFinish='';const TRUNC=['max_tokens','MAX_TOKENS','length'];
+
+
+let busyFor=null,errFor=null,lastErr='',editing=null;
+const cur=()=>S.stories.find(s=>s.id===S.cur)||S.stories[0];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('無法儲存到瀏覽器，可能是空間不足')}}
+let tt;function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2600)}
+const pad=n=>String(n).padStart(2,'0');
+const fmt=s=>esc(s).replace(/\*([^*\n]+)\*/g,'<em>$1</em>').replace(/\n/g,'<br>');
+const first=n=>esc([...(n||'？')][0]);
+const leadAv=(s,k='')=>s.lead.avatar?`<span class="av ${k}"><img src="${esc(s.lead.avatar)}" alt=""></span>`:`<span class="av ${k}" aria-hidden="true">${first(s.lead.name)}</span>`;
+const npcAv=(s,n,k='')=>n.lead?leadAv(s,k):`<span class="av npc ${k}" aria-hidden="true">${first(n.name)}</span>`;
+const titleOf=s=>s.title.trim()||s.world.name.trim()||s.lead.name||'未命名故事';
+const getPath=(o,p)=>p.split('.').reduce((a,k)=>a?.[k],o);
+function setPath(o,p,v){const ks=p.split('.');const last=ks.pop();ks.reduce((a,k)=>a[k],o)[last]=v}
+const clamp=v=>Math.max(0,Math.min(100,Math.round(v)));
+
+function renderList(){
+  $('#list').innerHTML=S.stories.map(s=>{
+    const l=s.turns[s.turns.length-1];
+    const prev=l?l.text.replace(/[*\n]/g,' ').slice(0,60):(s.lead.tagline||'還沒開始');
+    return `<button class="item${s.id===S.cur?' on':''}" data-id="${esc(s.id)}">${leadAv(s)}<span><b>${esc(titleOf(s))}</b><small>${esc(s.lead.name)}・${esc(prev)}</small></span></button>`;
+  }).join('');
+}
+function renderTop(){
+  const s=cur(),st=s.state;
+  $('#topTitle').textContent=titleOf(s);
+  $('#topMeta').textContent=busyFor===s.id?'故事正在展開…':([st.time,st.location].filter(Boolean).join('・')||s.lead.name);
+  const p=S.api.provider,mdl=S.api.models[p]||PROV[p].def;
+  $('#apiSum').textContent=PROV[p].label+'・'+(mdl||'未設定模型')+(S.api.keys[p]?'':'・尚未填 Key');
+}
+function hotLimit(s){return s.opts.endings==='hard'?70:85}
+function meters(s,n){return `<div class="meters">${s.stats.map(t=>{const v=clamp(n.vals?.[t.id]??t.start),hot=t.bad&&v>=hotLimit(s);return `<div class="meter${t.bad?' bad':''}${hot?' hot':''}" title="${esc(t.desc)}"><em>${esc(t.name)}</em><span><i style="width:${v}%"></i></span><b>${v}${hot?' 危險':''}</b></div>`}).join('')}</div>`}
+const END_LABEL={death:'死亡結局',bad:'壞結局',good:'圓滿結局',normal:'結局'};
+function renderLedger(){
+  const s=cur(),st=s.state;
+  const kv=[['身分',st.identity],['名聲',st.reputation],['所在地',st.location],['時間',st.time]].filter(x=>x[1]);
+  const ppl=st.npcs.map(n=>`<div class="person">${npcAv(s,n,'s')}<div><div class="pn"><b>${esc(n.name)}</b>${n.lead?'<span class="star">主要角色</span>':''}<small>${esc(n.role||'')}</small></div>${meters(s,n)}${n.relation?`<span class="rel">${esc(n.relation)}</span>`:''}${n.impression?`<p class="imp">「${esc(n.impression)}」</p>`:''}</div></div>`).join('');
+  const ev=st.events.slice().reverse();
+  $('#ledger').innerHTML=`<div class="lhead"><h3>故事狀態</h3><button class="btn" data-l="edit">修改</button></div>
+  <section class="lsec"><h4>你</h4>${kv.length?`<dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:'<p class="muted">故事開始後會記錄你的身分和處境。</p>'}</section>
+  ${st.goal?`<section class="lsec"><h4>目前目標</h4><p class="goal">${esc(st.goal)}</p></section>`:''}
+  <section class="lsec"><h4>隨身物品</h4>${st.items.length?`<div class="items">${st.items.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'<p class="muted">身上空空的。</p>'}</section>
+  <section class="lsec"><h4>人物與關係</h4>${ppl||'<p class="muted">還沒有遇到任何人。</p>'}</section>
+  ${s.endings.length?`<section class="lsec"><h4>已達成的結局</h4><div class="endlist">${s.endings.map(x=>`<span class="${esc(x.type)}">${esc(END_LABEL[x.type]||'結局')}・${esc(x.title)}</span>`).join('')}</div></section>`:''}
+  <section class="lsec"><h4>重要事件</h4>${ev.length?`<ul class="events">${ev.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="muted">你的選擇會在這裡留下痕跡。</p>'}</section>`;
+}
+function renderPage(){
+  const s=cur();let h='';
+  if(s.sample)h+='<p class="note">這是範例故事，已經進行了一段。按左上角的＋可以從世界模板開新故事。</p>';
+  if(!s.turns.length)h+=`<div class="empty">${leadAv(s,'l')}<b>${esc(titleOf(s))}</b><span>${esc(s.world.setting||s.lead.tagline||'')}</span><button class="btn pri" data-a="begin">開始故事</button></div>`;
+  const n=s.turns.length;
+  s.turns.forEach((m,i)=>{
+    const last=i===n-1;
+    if(editing===m.id){h+=`<div class="turn" data-id="${esc(m.id)}"><div class="editbox"><textarea id="editTa" aria-label="編輯內容">${esc(m.text)}</textarea><div class="row"><button class="btn" data-a="cancel">取消</button><button class="btn pri" data-a="save">儲存</button></div></div></div>`;return}
+    if(m.role==='you'){
+      h+=`<div class="turn you" data-id="${esc(m.id)}"><span class="you-tag">你</span><div class="you-text">${fmt(m.text)}</div><div class="acts"><button data-a="edit">編輯</button>${last?'<button data-a="del">刪除</button>':''}</div></div>`;
+    }else{
+      const chg=(m.changes||[]).length?`<div class="chg">${m.changes.map(c=>`<span class="${esc(c.k||'')}">${esc(c.t)}</span>`).join('')}</div>`:'';
+      const end=m.ending?`<div class="ending ${esc(m.ending.type)}"><small>${esc(END_LABEL[m.ending.type]||'結局')}</small><h3>${esc(m.ending.title)}</h3>${m.ending.summary?`<p>${esc(m.ending.summary)}</p>`:''}<div class="row">${last?'<button class="btn pri" data-a="rewind">回到上一個決定</button><button class="btn" data-a="restart">從頭開始</button>':''}</div></div>`:'';
+      h+=`<div class="turn story" data-id="${esc(m.id)}"><div class="prose">${m.text.split(/\n+/).filter(x=>x.trim()).map(p=>`<p>${fmt(p.trim())}</p>`).join('')}</div>${chg}${last&&m.noState&&!m.ending?`<div class="chg"><span class="down">${m.cut?'這段被截斷，沒有數值變化':'這段沒有數值變化'}</span><button class="btn" data-a="fixstate" style="min-height:36px;padding:4px 14px;font-size:14px">補算這段的變化</button></div>`:''}${end}<div class="acts">${last?'<button data-a="regen">重寫這一段</button>':''}<button data-a="edit">編輯</button><button data-a="copy">複製</button>${last?'<button data-a="del">刪除</button>':''}</div></div>`;
+    }
+  });
+  if(errFor===s.id&&lastErr)h+=`<div class="err">${esc(lastErr)}<div class="row"><button class="btn" data-a="retry">再試一次</button><button class="btn" data-a="apiset">打開模型連線</button></div></div>`;
+  if(busyFor===s.id)h+='<div class="writing" role="status"><i></i><i></i><i></i>故事正在展開…</div>';
+  const l=s.turns[n-1];
+  if(!busyFor&&l&&l.role==='story'&&!l.ending&&s.opts.choices&&l.choices?.length)h+=`<div class="choices"><h3>接下來，你會……</h3>${l.choices.map((c,i)=>`<button class="choice" data-a="choose" data-i="${i}"><b>${'一二三'[i]||i+1}</b><span>${esc(c)}</span></button>`).join('')}</div>`;
+  $('#page').innerHTML=h;
+  const ended=!!l?.ending,ta=$('#input');
+  ta.disabled=ended;ta.placeholder=ended?'故事已經結束，可以回到上一個決定或從頭開始':'你要做什麼、說什麼？';
+  $('#contBtn').disabled=ended;$('.send').disabled=ended;
+  const sc=$('#story');sc.scrollTop=sc.scrollHeight;
+}
+function renderAll(){renderList();renderTop();renderLedger();renderPage()}
+
+function buildSystem(s){
+  const u=s.user.name.trim()||'讀者',L=s.lead,st=s.state;
+  const P=[`你是一部互動式小說的敘事者。讀者${s.user.name.trim()?`「${u}」`:''}在故事裡扮演「你」，透過行動與對話推動劇情。世界與每個人物都要對讀者的選擇做出合理、前後一致的反應，局勢會因此改變。`];
+  const sec=(t,v)=>{v=(v||'').trim();if(v)P.push(`【${t}】\n${v}`)};
+  const len={short:'每段約 150 到 250 字，節奏明快。',mid:'每段約 300 到 500 字。',long:'每段約 500 到 800 字，描寫細膩。'}[s.opts.length]||'';
+  sec('寫作方式',['・使用繁體中文，以第二人稱「你」敘述，小說筆法，對白用「」。','・'+len,'・讀者寫的行動與台詞就是「你」做的事，請描寫它帶來的結果與其他人的反應。不要替讀者決定新的行動、想法、感受或台詞。','・每段結尾停在需要讀者做決定的時刻。','・讓世界持續運轉：人物有自己的目的，會主動行動，事件會在背景發展。','・含蓄地寫，讓讀者自己體會：人物的心思透過動作、神情和話中有話表現，不要讓人物把自己的意圖、試探或故事主題直接說出口，旁白也不要解釋一句話「其實是在問什麼」「真正的意思是什麼」。','・對白要像真人說話：自然、口語、符合身分與時代，會有閒聊、迴避和言不由衷，不要每句都意味深長。','・不要反覆使用同一個意象、關鍵詞或句型（例如一直強調「被記住」「看穿」「試探」），每段換新的細節。','・人物的態度變化寫在行為上，不要用台詞或旁白宣告數值或關係的改變。'].join('\n'));
+  const w=s.world;
+  sec('世界觀',[w.name&&'名稱：'+w.name,w.setting&&'舞台：'+w.setting,w.rules&&'規則：\n'+w.rules,w.extra&&'其他：'+w.extra].filter(Boolean).join('\n'));
+  sec(`主要角色：${L.name}`,[L.tagline&&'身分：'+L.tagline,L.appearance&&'外貌：'+L.appearance,L.personality&&'性格：'+L.personality,L.style&&'說話風格：'+L.style,L.background&&'背景與秘密：'+L.background,L.relation&&'和你的關係：'+L.relation,L.callUser&&'稱呼你為：'+L.callUser,`${L.name}是故事的核心人物與主要戀愛對象，但讀者也可以和其他人物發展任何關係，不要強行把劇情拉回${L.name}身上。`].filter(Boolean).join('\n'));
+  const G={male:'性別：男。敘述和其他人物提到「你」時，用符合男性的稱謂與代稱（依世界觀，例如公子、少爺、先生、兄弟）。',female:'性別：女。敘述和其他人物提到「你」時，用符合女性的稱謂與代稱（依世界觀，例如姑娘、小姐、女士）。',other:'性別：非二元。請避免使用性別化的稱謂與代稱。'}[s.user.gender]||'性別：未指定。不要預設「你」的性別，避免性別化的稱謂與代稱，除非讀者自己在故事中表明。';
+  const RO={BL:'讀者偏好 BL（男男）的戀愛發展。',BG:'讀者偏好 BG（男女）的戀愛發展。',GL:'讀者偏好 GL（女女）的戀愛發展。'}[s.user.romance]||'';
+  sec('讀者扮演的「你」',[s.user.name&&'名字：'+s.user.name,G,RO,s.user.persona].filter(Boolean).join('\n'));
+  sec('目前狀態',[st.time&&'時間：'+st.time,st.location&&'地點：'+st.location,st.identity&&'身分：'+st.identity,st.reputation&&'名聲：'+st.reputation,'隨身物品：'+(st.items.join('、')||'無'),st.goal&&'目前目標：'+st.goal].filter(Boolean).join('\n'));
+  sec('人物數值的意義（0 到 100）',s.stats.map(t=>`・${t.name}：${t.desc||''}${t.bad?'（越高越危險）':''}`).join('\n'));
+  sec('人物與他們對你的看法',st.npcs.map(n=>`・${n.name}${n.role?`（${n.role}）`:''}：${s.stats.map(t=>`${t.name} ${clamp(n.vals?.[t.id]??t.start)}`).join('、')}${n.relation?`；關係「${n.relation}」`:''}${n.impression?`；對你的印象：${n.impression}`:''}${n.desc?`。設定：${n.desc}`:''}`).join('\n'));
+  const E=s.opts.endings,lim=E==='hard'?80:100,hot=[];
+  if(E!=='off')for(const n of st.npcs)for(const t of s.stats)if(t.bad&&clamp(n.vals?.[t.id]??0)>=lim)hot.push(`・${n.name}的${t.name}已達 ${clamp(n.vals[t.id])}：這一段必須讓他採取決定性的行動對付你（揭發、背叛、追殺等），除非你這一段的行動足以化解。`);
+  sec('迫在眉睫',hot.join('\n'));
+  sec('已經發生的重要事件',st.events.slice(-12).map(e=>'・'+e).join('\n'));
+  sec('一定要記得的事',s.memory);
+  const fq={low:'只在劇情真的需要時才安排新人物。',high:'可以經常安排新人物登場，讓世界熱鬧。'}[s.opts.npcFreq]||'適時安排新人物登場。';
+  sec('結局規則',{off:'・這個故事沒有失敗結局：不要讓「你」死亡，也不要讓故事結束。危險仍可以發生，但總會留一線生機。',normal:'・故事可能走向結局。當「你」的行動造成嚴重後果（身分暴露、觸怒有權勢的人、在危險中做出致命選擇），或有人的危險數值達到 100 時，可以讓故事進入壞結局，包含死亡。後果要合理、有伏筆：危險數值升高時，先在故事裡給出警訊。\n・當主要目標達成，或和某人的關係走到圓滿，也可以進入好結局。',hard:'・殘酷模式：世界不會對「你」手下留情，魯莽或錯誤的選擇可能直接導致死亡。危險數值達到 80 的人隨時可能動手。後果仍要合理，並在故事裡留下蛛絲馬跡。\n・當主要目標達成，或和某人的關係走到圓滿，也可以進入好結局。'}[E]||'');
+  sec('人物規則',[`・每個人物的態度要符合他的各項數值、關係與印象，過去的互動會影響他們對你的態度，但不要讓他們把這件事說出口。好感低的人冷淡，信任低的人防備，危險數值高的人會暗中行動。`,s.opts.npc?'・'+fq+'新人物要有名字、身分與個性。':'・不要安排新的具名人物登場。'].join('\n'));
+  if(s.opts.extra.trim())sec('讀者的額外要求',s.opts.extra);
+  sec('狀態更新（必做）',`每段故事寫完後，另起一行輸出 <state>JSON</state>，讀者看不到這段。格式：
+<state>{"time":"","location":"","identity":"","reputation":"","goal":"","items_add":[],"items_remove":[],"events":[],"npcs":[{"name":"","role":"","desc":"","delta":{${s.stats.map(t=>`"${t.name}":0`).join(',')}},"relation":"","impression":""}]${s.opts.choices?',"choices":["","",""]':''}${E!=='off'?',"ending":null':''}}</state>
+規則：
+・只寫這一段有改變的欄位，沒變的省略。
+・npcs 只列這段有互動、被提起而改變看法、或新登場的人物。delta 是各項數值這次的變化量，一般是 -3 到 +3，重大事件可到 -10 或 +10，沒變的項目省略。relation 是更新後的關係，2 到 6 個字；impression 是對方心裡對「你」的看法，一句話。新人物要填 role 和 desc。
+・events 只記會影響後續劇情的重要事件，每件一句話。
+・items_remove 要寫出物品原本的名稱。${E!=='off'?'\n・只有在這一段故事結束時才填 ending：{"type":"death 或 bad 或 good 或 normal","title":"結局名稱，4 到 10 字","summary":"一句話說明結局"}。結局段落要寫成完整的收尾場景，不給 choices。平常省略 ending。':''}${s.opts.choices?'\n・choices 給讀者三個接下來可以採取的行動，每個 20 字以內，方向各不相同。':''}`);
+  return P.join('\n\n');
+}
+function buildMsgs(s){
+  const N=Math.max(2,parseInt(S.api.context)||30),out=[];
+  for(const m of s.turns.slice(-N)){
+    const role=m.role==='you'?'user':'assistant',last=out[out.length-1];
+    if(last&&last.role===role)last.content+='\n\n'+m.text;else out.push({role,content:m.text});
+  }
+  if(!out.length||out[0].role==='assistant')out.unshift({role:'user',content:'（故事開始）'});
+  if(out[out.length-1].role==='assistant')out.push({role:'user',content:'（我暫時不行動，讓故事自然往下發展）'});
+  out[out.length-1]={role:'user',content:out[out.length-1].content+'\n\n（系統提醒：寫完這段故事後，最後一定要附上 <state>{…}</state> 狀態更新。）'};
+  return out;
+}
+function looseJSON(t){
+  if(!t)return null;
+  try{return JSON.parse(t)}catch(e){}
+  let x=t.replace(/[“”＂]/g,'"').replace(/[‘’]/g,"'").replace(/```(json)?/gi,'').replace(/\/\/[^\n"]*$/gm,'').replace(/,(\s*[}\]])/g,'$1').replace(/：(?=\s*["\[{\d-])/g,':').replace(/，(?=\s*")/g,',').replace(/\bNone\b|\bnull\b/g,'null').replace(/([{,]\s*)'([^']+)'\s*:/g,'$1"$2":').replace(/:\s*\+(\d)/g,':$1');
+  try{return JSON.parse(x)}catch(e){}
+  const a=x.indexOf('{'),b=x.lastIndexOf('}');
+  if(a>-1&&b>a){try{return JSON.parse(x.slice(a,b+1))}catch(e){}}
+  return null;
+}
+function splitState(raw){
+  let st=null,text=raw;
+  const m=raw.match(/<state>([\s\S]*?)(<\/state>|$)/i);
+  if(m){text=raw.slice(0,m.index);const body=m[1].replace(/```(json)?/gi,'');const a=body.indexOf('{'),b=body.lastIndexOf('}');if(a>-1&&b>a)st=looseJSON(body.slice(a,b+1))}
+  else{
+    const f=raw.match(/```(?:json)?\s*(\{[\s\S]*\})\s*```\s*$/);
+    if(f){st=looseJSON(f[1]);if(st)text=raw.slice(0,f.index)}
+    if(!st){const k=raw.search(/\{\s*["“]?(time|location|npcs|choices|events|items_add|items_remove|goal|ending|identity|reputation)["”]?\s*[:：]/);if(k>-1){const b=raw.lastIndexOf('}');st=looseJSON(raw.slice(k,b+1));if(st)text=raw.slice(0,k).replace(/(【?狀態(更新)?】?|state|```(json)?)\s*[:：]?\s*$/i,'')}}
+  }
+  return {text:text.replace(/<\/?state>/gi,'').trim(),st};
+}
+const str=v=>typeof v==='string'?v.trim():'';
+function applyState(s,st){
+  const C=[],t=s.state;
+  if(!st||typeof st!=='object')return C;
+  const set=(k,label)=>{const v=str(st[k]);if(v&&v!==t[k]){t[k]=v;if(label)C.push({t:label+v})}};
+  set('time');set('location','前往：');set('identity','身分：');set('reputation','名聲：');
+  const g=str(st.goal);if(g&&g!==t.goal){t.goal=g;C.push({t:'新目標'})}
+  for(const x of (Array.isArray(st.items_remove)?st.items_remove:[])){const v=str(x);const i=t.items.findIndex(y=>y===v||y.includes(v)||v.includes(y));if(v&&i>-1){C.push({t:'失去：'+t.items[i],k:'down'});t.items.splice(i,1)}}
+  for(const x of (Array.isArray(st.items_add)?st.items_add:[])){const v=str(x).slice(0,40);if(v&&!t.items.includes(v)){t.items.push(v);C.push({t:'獲得：'+v,k:'up'})}}
+  for(const x of (Array.isArray(st.events)?st.events:[])){const v=str(x).slice(0,80);if(v&&!t.events.includes(v))t.events.push(v)}
+  if(t.events.length>80)t.events=t.events.slice(-80);
+  for(const x of (Array.isArray(st.npcs)?st.npcs:[])){
+    const name=str(x?.name).slice(0,20);if(!name)continue;
+    const dl=x.delta&&typeof x.delta==='object'?Object.assign({},x.delta):{};
+    if(x.affection!=null&&s.stats[0]&&dl[s.stats[0].name]==null)dl[s.stats[0].name]=x.affection;
+    const dv=t2=>Math.max(-10,Math.min(10,Math.round(Number(dl[t2.name])||0)));
+    let n=t.npcs.find(y=>y.name===name);
+    if(!n){n={name,role:str(x.role).slice(0,30),desc:str(x.desc).slice(0,200),relation:str(x.relation).slice(0,12)||'初識',impression:str(x.impression).slice(0,80),vals:{}};ensureVals(s,n);for(const t2 of s.stats)n.vals[t2.id]=clamp(n.vals[t2.id]+dv(t2));t.npcs.push(n);C.push({t:'新人物：'+name});continue}
+    ensureVals(s,n);
+    for(const t2 of s.stats){const d=dv(t2);if(!d)continue;n.vals[t2.id]=clamp(n.vals[t2.id]+d);const good=t2.bad?d<0:d>0;C.push({t:`${name} ${t2.name} ${d>0?'+':''}${d}`,k:good?'up':'down'})}
+    const r=str(x.relation).slice(0,12);if(r&&r!==n.relation){n.relation=r;C.push({t:`${name}：${r}`})}
+    const im=str(x.impression).slice(0,80);if(im)n.impression=im;
+    if(!n.role&&str(x.role))n.role=str(x.role).slice(0,30);
+    if(!n.desc&&str(x.desc))n.desc=str(x.desc).slice(0,200);
+  }
+  return C;
+}
+function normEnding(e,s){
+  if(!e||typeof e!=='object'||s.opts.endings==='off')return null;
+  const type=['death','bad','good','normal'].includes(e.type)?e.type:'bad';
+  return {type,title:str(e.title).slice(0,24)||END_LABEL[type],summary:str(e.summary).slice(0,120)};
+}
+function recordEnding(s,e){if(!s.endings.some(x=>x.title===e.title))s.endings.push({type:e.type,title:e.title,t:Date.now()})}
+
+async function readJSON(r){
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok){const msg=j?.error?.message||j?.message||(typeof j?.error==='string'?j.error:'')||r.statusText;throw new Error(`連線失敗（${r.status}）：${msg||'請檢查 API Key 與模型名稱'}`)}
+  return j||{};
+}
+async function post(url,headers,body){
+  let r;
+  try{r=await fetch(url,{method:'POST',headers:Object.assign({'content-type':'application/json'},headers),body:JSON.stringify(body)})}
+  catch(e){throw new Error('連不到 API。請檢查網路、端點網址，或這個服務是否允許從瀏覽器直接連線。')}
+  return readJSON(r);
+}
+async function callAPI(system,messages,over={}){
+  const a=S.api,p=a.provider,key=(a.keys[p]||'').trim(),model=(a.models[p]||PROV[p].def||'').trim();
+  const max=parseInt(over.maxTokens||a.maxTokens)||1500,temp=Number(a.temperature);
+  if(!key)throw new Error('還沒有填 API Key，請到「模型連線」填入。');
+  if(!model)throw new Error('還沒有填模型名稱，請到「模型連線」填入。');
+  if(p==='anthropic'){
+    const j=await post('https://api.anthropic.com/v1/messages',{'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},{model,max_tokens:max,temperature:Math.min(1,temp),system,messages});
+    lastFinish=j.stop_reason||'';
+    return (j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+  }
+  if(p==='gemini'){
+    const j=await post(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{},{systemInstruction:{parts:[{text:system}]},contents:messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]})),generationConfig:{temperature:temp,maxOutputTokens:Math.max(max,8192)}});
+    if(j.promptFeedback?.blockReason)throw new Error('Gemini 擋下了這則內容（'+j.promptFeedback.blockReason+'）。');
+    lastFinish=j.candidates?.[0]?.finishReason||'';
+    return (j.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');
+  }
+  const base=p==='openai'?'https://api.openai.com/v1':(a.endpoint||'').trim().replace(/\/+$/,'');
+  if(!base)throw new Error('自訂供應商需要填寫 API 端點。');
+  const url=/\/chat\/completions$/.test(base)?base:base+'/chat/completions';
+  const body={model,messages:[{role:'system',content:system},...messages]};
+  const reasoning=/^(gpt-5|o\d)/i.test(model);
+  if(!(p==='openai'&&reasoning))body.temperature=temp;
+  if(p==='openai')body.max_completion_tokens=reasoning?Math.max(max,4096):max;else body.max_tokens=max;
+  const j=await post(url,{Authorization:'Bearer '+key},body);
+  lastFinish=j.choices?.[0]?.finish_reason||'';
+  const ct=j.choices?.[0]?.message?.content;
+  return Array.isArray(ct)?ct.map(x=>x.text||'').join(''):(ct||'');
+}
+
+async function fixCore(s,m){
+    const raw=await callAPI(buildSystem(s),[{role:'user',content:`以下是故事最新的一段：\n\n${m.text}\n\n不要重寫或續寫故事。請只根據這一段，輸出它造成的狀態更新，格式是 <state>{…}</state>。`}],{maxTokens:2000});
+    const st=splitState(raw).st||looseJSON((raw.match(/\{[\s\S]*\}/)||[''])[0]);
+    if(!st)throw new Error('還是沒有拿到格式正確的狀態更新，可以再按一次，或換一個模型試試。');
+    m.changes=(m.changes||[]).concat(applyState(s,st));
+    if(!m.choices?.length&&Array.isArray(st.choices))m.choices=st.choices.map(str).filter(Boolean).slice(0,3);
+    const ending=normEnding(st.ending,s);if(ending){m.ending=ending;m.choices=[];recordEnding(s,ending)}
+    m.noState=false;save();return m.changes.length;
+}
+async function fixState(s,m){
+  if(busyFor||!m||m!==s.turns[s.turns.length-1])return;
+  busyFor=s.id;renderTop();renderPage();
+  try{const n=await fixCore(s,m);toast(n?'已補上這段的變化':'這段沒有造成變化')}
+  catch(e){toast(e.message||'補算失敗')}
+  finally{busyFor=null;renderAll()}
+}
+async function reply(){
+  const s=cur();if(busyFor)return;
+  busyFor=s.id;errFor=null;lastErr='';renderTop();renderPage();
+  try{
+    const raw=await callAPI(buildSystem(s),buildMsgs(s));
+    const {text,st}=splitState(raw);
+    if(!text)throw new Error('這次沒有收到故事內容。可以再試一次，或調高「輸出上限」。');
+    const before=clone(s.state);
+    const changes=applyState(s,st);
+    const ending=normEnding(st?.ending,s);
+    const cut=TRUNC.includes(lastFinish);
+    const turn={id:uid(),role:'story',text,t:Date.now(),choices:!ending&&Array.isArray(st?.choices)?st.choices.map(str).filter(Boolean).slice(0,3):[],changes,before,ending,noState:!st,cut};
+    s.turns.push(turn);save();
+    if(!st&&s.opts.autoFix){renderPage();try{await fixCore(s,turn)}catch(e){}}
+    if(turn.ending&&!ending)toast(`${END_LABEL[turn.ending.type]}：${turn.ending.title}`);
+    if(ending){recordEnding(s,ending);toast(`${END_LABEL[ending.type]}：${ending.title}`)}
+    else if(turn.noState)toast(cut?'這段太長被截斷，沒寫到數值變化。可以按「補算這段的變化」，或調高輸出上限':'這段沒有附上數值變化，可以按「補算這段的變化」');
+    save();
+  }catch(e){errFor=s.id;lastErr=e.message||String(e)}
+  finally{busyFor=null;renderAll()}
+}
+function act(text){
+  const t=text.trim();if(!t)return;
+  if(busyFor){toast('故事還在展開中');return}
+  const s=cur();s.sample=false;
+  s.turns.push({id:uid(),role:'you',text:t,t:Date.now()});
+  $('#input').value='';grow();save();renderAll();reply();
+}
+function dropLast(s){const m=s.turns.pop();if(m?.before)s.state=m.before;syncLead(s);return m}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('已複製')}catch(e){const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();try{document.execCommand('copy');toast('已複製')}catch(_){toast('無法複製')}x.remove()}}
+function grow(){const ta=$('#input');ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+2,160)+'px'}
+function arm(btn,label,fn){
+  if(btn.classList.contains('armed')){btn.classList.remove('armed');btn.textContent=btn.dataset.l;fn();return}
+  btn.dataset.l=btn.textContent;btn.textContent=label;btn.classList.add('armed');
+  setTimeout(()=>{if(btn.classList.contains('armed')){btn.classList.remove('armed');btn.textContent=btn.dataset.l}},3500);
+}
+function addStory(s){S.stories.unshift(s);S.cur=s.id;editing=null;errFor=null;save();renderAll()}
+function exportStory(){
+  const s=cur(),data=JSON.stringify({app:'lianyu-novel',version:1,story:s},null,2);
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=titleOf(s)+'.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('已匯出')}
+  catch(e){copyText(data)}
+}
+function importAny(obj){
+  let s;
+  if(obj?.story)s=norm(obj.story);
+  else if(obj?.character){const c=obj.character;s=blankStory();Object.assign(s.lead,{name:c.name||'角色',tagline:c.tagline||'',avatar:c.avatar||'',callUser:c.callUser||'',appearance:c.appearance||'',personality:c.personality||'',style:c.style||'',background:c.background||'',relation:c.relation||''});Object.assign(s.world,c.world||{});Object.assign(s.user,c.user||{});s.memory=c.memory||'';s.opening=c.opening||'';s.initState.npcs=(c.npcs||[]).map(n=>({name:n.name,role:'',desc:n.desc||'',relation:'',impression:''}));s=norm(s);restart(s)}
+  else{
+    const d=obj?.data&&typeof obj.data==='object'?obj.data:obj;
+    if(!d||typeof d.name!=='string')throw new Error('看不懂這個檔案的格式');
+    s=blankStory();Object.assign(s.lead,{name:d.name,background:d.description||'',personality:d.personality||''});s.world.setting=d.scenario||'';s.opening=(d.first_mes||'').replace(/\{\{user\}\}/gi,'你').replace(/\{\{char\}\}/gi,d.name);if(d.system_prompt)s.opts.extra=d.system_prompt;
+    s=norm(s);restart(s);
+  }
+  s.id=uid();s.sample=false;addStory(s);toast(`已匯入「${titleOf(s)}」`);
+}
+
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.stories)||!S.stories.length){
+  let api=null;try{api=JSON.parse(localStorage.getItem('lianyu-chat-v1'))?.api}catch(e){}
+  S={api:Object.assign(defApi(),api||{},api?{maxTokens:Math.max(1500,api.maxTokens||0)}:{}),stories:[sampleStory()],cur:null};
+}
+S.prefs=Object.assign({gender:'',romance:'',endings:'normal'},S.prefs||{});
+S.api=Object.assign(defApi(),S.api||{});if(!S.api.maxTokens||S.api.maxTokens<=1500)S.api.maxTokens=4000;S.api.keys=S.api.keys||{};S.api.models=S.api.models||{};
+S.stories=S.stories.map(norm);
+if(!S.stories.find(s=>s.id===S.cur))S.cur=S.stories[0].id;
+
+const LOOKS={rose:{name:'玫瑰',a:'#D2445F',bg:'#FFF6F4'},apricot:{name:'杏桃',a:'#C2521E',bg:'#FFF7F0'},lavender:{name:'薰衣草',a:'#7352D1',bg:'#F7F4FD'},mint:{name:'薄荷',a:'#1E7F67',bg:'#F1F9F5'},sky:{name:'天空',a:'#2D68C8',bg:'#F2F6FD'},night:{name:'夜讀',a:'#EE7A92',bg:'#1B1418'}};
+function lum(hex){const n=parseInt(String(hex).replace('#','').padEnd(6,'0').slice(0,6),16);const c=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function lookColors(){const L=S.look,P=LOOKS[L.preset];return {a:(P?P.a:L.accent)||'#D2445F',bg:(P?P.bg:L.bg)||'#FFF6F4'}}
+function applyLook(){
+  const {a,bg}=lookColors(),dark=lum(bg)<.18,m=(c,p,w)=>`color-mix(in srgb,${c} ${p}%,${w})`;
+  const V=dark?{bg,paper:m(bg,90,'#fff'),ink:'#F3E9ED',mute:'#BFAEB6',line:m(a,18,bg),rose:a,rose2:m(a,78,'#fff'),peach:m(a,24,bg),blush:m(a,13,bg),track:m(a,30,bg),'rose-l':m(a,70,'#fff')}
+               :{bg,paper:'#fff',ink:m(a,14,'#272024'),mute:m(a,20,'#5A5357'),line:m(a,15,'#fff'),rose:a,rose2:m(a,82,'#000'),peach:m(a,15,'#fff'),blush:m(a,8,'#fff'),track:m(a,28,'#fff'),'rose-l':m(a,55,'#fff')};
+  const r=document.documentElement.style;
+  for(const k in V)r.setProperty('--'+k,V[k]);
+  r.setProperty('--on',lum(a)>.42?'#1E1519':'#fff');
+  r.setProperty('--story',(S.look.size||18)+'px');
+  r.colorScheme=dark?'dark':'light';
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',bg);
+}
+function fillLook(){
+  const {a,bg}=lookColors();
+  $('#swatches').innerHTML=Object.entries(LOOKS).map(([k,v])=>`<button type="button" class="sw" data-k="${k}" aria-pressed="${S.look.preset===k}"><span class="chip" style="background:${v.bg}"><i style="background:${v.a}"></i></span>${v.name}</button>`).join('')+`<button type="button" class="sw" data-k="custom" aria-pressed="${!LOOKS[S.look.preset]}"><span class="chip" style="background:${bg}"><i style="background:${a}"></i></span>自訂</button>`;
+  $('#lk-accent').value=a;$('#lk-bg').value=bg;
+  $('#lk-size').value=S.look.size||18;$('#lk-sizeOut').textContent=(S.look.size||18)+'px';
+}
+S.look=Object.assign({preset:'rose',accent:'#D2445F',bg:'#FFF6F4',size:18},S.look||{});
+applyLook();
+
+/* settings */
+function fillApi(){
+  const a=S.api,p=a.provider;
+  $$('input[name=prov]').forEach(r=>r.checked=r.value===p);
+  $('#f-key').value=a.keys[p]||'';
+  $('#f-model').value=a.models[p]??PROV[p].def;
+  $('#modelList').innerHTML=PROV[p].models.map(m=>`<option value="${esc(m)}">`).join('');
+  $('#epWrap').hidden=p!=='custom';
+  $('#f-endpoint').value=a.endpoint||'';
+  $('#f-temp').value=a.temperature;$('#tempOut').textContent=Number(a.temperature).toFixed(2);
+  $('#f-max').value=a.maxTokens;$('#f-ctx').value=a.context;
+  $('#testOut').textContent='';$('#testOut').className='test';
+}
+function renderNPCs(){
+  $('#npcList').innerHTML=cur().state.npcs.map((n,i)=>`<div class="npc" data-i="${i}">
+    <input class="nm" type="text" data-f="name" value="${esc(n.name)}" maxlength="20" aria-label="名字" ${n.lead?'readonly title="在「主要角色」改名字"':''}>
+    <input class="rl" type="text" data-f="role" value="${esc(n.role||'')}" placeholder="身分" aria-label="身分">
+    ${n.lead?'<span class="lead-tag">主角</span>':`<button type="button" class="ib" data-del aria-label="刪除 ${esc(n.name)}"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`}
+    <div class="vals">${cur().stats.map(t=>`<label>${esc(t.name)}<input type="number" data-s="${esc(t.id)}" value="${clamp(n.vals?.[t.id]??t.start)}" min="0" max="100"></label>`).join('')}</div>
+    <input class="wide" type="text" data-f="relation" value="${esc(n.relation||'')}" placeholder="關係，例如：盟友、宿敵、暗戀你" aria-label="關係">
+    <textarea class="wide" data-f="impression" placeholder="對你的印象" aria-label="對你的印象">${esc(n.impression||'')}</textarea>
+    ${n.lead?'':`<textarea class="wide" data-f="desc" placeholder="設定：外貌、個性、目的" aria-label="人物設定">${esc(n.desc||'')}</textarea>`}
+  </div>`).join('');
+}
+function renderStats(){
+  const s=cur();
+  $('#statList').innerHTML=s.stats.map((t,i)=>`<div class="npc stat" data-i="${i}"><input class="nm" type="text" data-k="name" value="${esc(t.name)}" maxlength="6" aria-label="數值名稱"><label class="vals" style="grid-column:auto;font-size:14px;align-items:center;gap:6px">起始<input type="number" data-k="start" value="${t.start}" min="0" max="100" style="width:76px"></label>${s.stats.length>1?`<button type="button" class="ib" data-del aria-label="刪除 ${esc(t.name)}"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`:'<span></span>'}<input class="wide" type="text" data-k="desc" value="${esc(t.desc)}" placeholder="這個數值代表什麼" aria-label="說明"><label class="chk"><input type="checkbox" data-k="bad" ${t.bad?'checked':''}><span>越高越危險</span></label></div>`).join('');
+  $('#statAdd').disabled=s.stats.length>=5;
+}
+function fillForm(){
+  const s=cur();
+  $$('[data-c]').forEach(el=>{const v=getPath(s,el.dataset.c);if(el.type==='checkbox')el.checked=!!v;else el.value=el.dataset.list?(v||[]).join('\n'):(v??'')});
+  $('#avPrev').innerHTML=leadAv(s,'l');$('#avDel').hidden=!s.lead.avatar;
+  renderNPCs();renderStats();fillLook();$('#npcOut').textContent='';fillApi();
+}
+function showTab(t){$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('.pane').forEach(p=>p.classList.toggle('on',p.dataset.p===t));$('.sbody').scrollTop=0}
+function openSheet(t){closeDrawers();closePop();fillForm();showTab(t);$('#sheet').classList.add('open');$('#sheet').setAttribute('aria-hidden','false');$('#scrim').classList.add('open')}
+function closeSheet(){if(!$('#sheet').classList.contains('open'))return;$('#sheet').classList.remove('open');$('#sheet').setAttribute('aria-hidden','true');$('#scrim').classList.remove('open');renderAll()}
+function openDrawer(id){closePop();$(id).classList.add('open');$('#scrim').classList.add('open')}
+function closeDrawers(){$('#side').classList.remove('open');$('#ledger').classList.remove('open');if(!$('#sheet').classList.contains('open'))$('#scrim').classList.remove('open')}
+function closePop(){$('#pop').classList.remove('open')}
+function openPicker(){
+  closeDrawers();closePop();
+  $('#pkGrid').innerHTML='<button class="tpl blank" data-k="blank"><b>空白故事</b><small>從零開始，自己寫世界、主角和開場</small></button>'+TPL.map((t,i)=>`<button class="tpl" data-k="${i}"><span class="tp"><span class="av s" aria-hidden="true">${first(t.d.lead.name)}</span><span class="g">${esc(t.genre)}</span></span><b>${esc(t.d.world.name)}</b><small>主要角色：${esc(t.d.lead.name)}，${esc(t.d.lead.tagline)}</small><small>${esc(t.hook)}</small></button>`).join('');
+  $$('input[name=pkg]').forEach(r=>r.checked=r.value===S.prefs.gender);
+  $$('input[name=pkr]').forEach(r=>r.checked=r.value===S.prefs.romance);
+  $$('input[name=pke]').forEach(r=>r.checked=r.value===S.prefs.endings);
+  $('#picker').hidden=false;$('#pkGrid .tpl').focus();
+}
+function closePicker(){$('#picker').hidden=true}
+
+/* events */
+$('#list').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;S.cur=b.dataset.id;editing=null;save();renderAll();closeDrawers()});
+$('#newStory').onclick=openPicker;
+$('#apiBtn').onclick=()=>openSheet('api');
+$('#setBtn').onclick=()=>openSheet('world');
+$('#menuBtn').onclick=()=>openDrawer('#side');
+$('#statBtn').onclick=()=>openDrawer('#ledger');
+$('#scrim').onclick=()=>{closeSheet();closeDrawers()};
+$('#closeSheet').onclick=closeSheet;
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.t)});
+$('#ledger').addEventListener('click',e=>{if(e.target.closest('[data-l=edit]'))openSheet('state')});
+$('#moreBtn').onclick=e=>{e.stopPropagation();$('#pop').classList.toggle('open')};
+document.addEventListener('click',e=>{if(!e.target.closest('#pop'))closePop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePop();closePicker();closeSheet();closeDrawers()}});
+$('#pop').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const m=b.dataset.m,s=cur();
+  if(m==='delete'){e.stopPropagation();arm(b,`再按一次，永久刪除「${titleOf(s)}」`,()=>{
+    const name=titleOf(s);S.stories=S.stories.filter(x=>x.id!==s.id);
+    const empty=!S.stories.length;if(empty)S.stories.push(norm(blankStory()));
+    S.cur=S.stories[0].id;editing=null;errFor=null;save();renderAll();closePop();
+    toast(`已刪除「${name}」`);if(empty)openPicker();
+  });return}
+  if(m==='restart'){e.stopPropagation();arm(b,'再按一次，回到開場重來',()=>{restart(s);s.sample=false;editing=null;errFor=null;save();renderAll();closePop();toast('故事已回到開場')});return}
+  closePop();
+  if(m==='tpl')openPicker();
+  if(m==='export')exportStory();
+  if(m==='import')$('#importFile').click();
+  if(m==='regen'){if(busyFor)return;const l=s.turns[s.turns.length-1];if(l?.role==='story')dropLast(s);save();reply()}
+});
+$('#page').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]'),s=cur();
+  if(!b){const t=e.target.closest('.turn');if(t){$$('.turn.sel').forEach(x=>x!==t&&x.classList.remove('sel'));t.classList.toggle('sel')}return}
+  const el=b.closest('.turn'),i=el?s.turns.findIndex(m=>m.id===el.dataset.id):-1;
+  switch(b.dataset.a){
+    case 'begin':if(s.opening.trim()){restart(s);save();renderAll()}else reply();break;
+    case 'choose':{const l=s.turns[s.turns.length-1];act(l.choices[+b.dataset.i]||'');break}
+    case 'regen':if(busyFor)return;dropLast(s);save();reply();break;
+    case 'edit':editing=s.turns[i].id;renderPage();{const t=$('#editTa');t.focus();t.setSelectionRange(t.value.length,t.value.length)}break;
+    case 'save':{const v=$('#editTa').value.trim();if(v&&i>-1)s.turns[i].text=v;editing=null;save();renderAll();break}
+    case 'cancel':editing=null;renderPage();break;
+    case 'copy':copyText(s.turns[i].text);break;
+    case 'del':if(i===s.turns.length-1){dropLast(s);save();renderAll()}break;
+    case 'retry':lastErr='';errFor=null;reply();break;
+    case 'fixstate':fixState(s,s.turns[i]);break;
+    case 'rewind':{dropLast(s);const l=s.turns[s.turns.length-1];if(l?.role==='you'){s.turns.pop();$('#input').value=l.text;grow()}save();renderAll();$('#input').focus();toast('回到你做決定之前，換個選擇吧');break}
+    case 'restart':restart(s);editing=null;errFor=null;save();renderAll();toast('故事回到開場，已達成的結局會保留');break;
+    case 'apiset':openSheet('api');break;
+  }
+});
+$('#composer').addEventListener('submit',e=>{e.preventDefault();act($('#input').value)});
+$('#input').addEventListener('input',grow);
+$('#input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();act($('#input').value)}});
+$('#contBtn').onclick=()=>{if(busyFor)toast('故事還在展開中');else{cur().sample=false;reply()}};
+
+$$('[data-c]').forEach(el=>el.addEventListener(el.type==='checkbox'||el.tagName==='SELECT'?'change':'input',()=>{
+  const s=cur(),k=el.dataset.c;let v=el.type==='checkbox'?el.checked:el.value;
+  if(el.dataset.list)v=v.split('\n').map(x=>x.trim()).filter(Boolean);
+  setPath(s,k,v);s.sample=false;
+  if(k==='lead.name'||k==='lead.tagline'){syncLead(s);renderNPCs()}
+  if(k==='lead.name')$('#avPrev').innerHTML=leadAv(s,'l');
+  save();renderList();renderTop();renderLedger();
+}));
+$('#npcList').addEventListener('input',e=>{
+  const f=e.target.dataset.f,sid=e.target.dataset.s,box=e.target.closest('.npc');if((!f&&!sid)||!box)return;
+  const s=cur(),n=s.state.npcs[+box.dataset.i];if(!n||(n.lead&&f==='name'))return;
+  if(sid){ensureVals(s,n);n.vals[sid]=clamp(parseInt(e.target.value)||0)}
+  else n[f]=f==='name'?e.target.value.trim():e.target.value;
+  save();renderLedger();
+});
+$('#statList').addEventListener('input',e=>{
+  const k=e.target.dataset.k,box=e.target.closest('.stat');if(!k||!box)return;
+  const s=cur(),t=s.stats[+box.dataset.i];if(!t)return;
+  if(k==='bad')t.bad=e.target.checked;else if(k==='start')t.start=clamp(parseInt(e.target.value)||0);else if(k==='name'){const v=e.target.value.trim();if(v)t.name=v}else t[k]=e.target.value;
+  save();renderLedger();renderNPCs();
+});
+$('#statList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const s=cur();if(s.stats.length<=1)return;s.stats.splice(+b.closest('.stat').dataset.i,1);save();renderStats();renderNPCs();renderLedger()});
+$('#statAdd').onclick=()=>{const s=cur();if(s.stats.length>=5)return;s.stats.push({id:'s'+uid(),name:'新數值',desc:'',start:30,bad:false});for(const st of [s.state,s.initState])for(const n of st.npcs)ensureVals(s,n);save();renderStats();renderNPCs();renderLedger();const i=$('#statList .stat:last-child .nm');i.focus();i.select()};
+$('#npcList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;cur().state.npcs.splice(+b.closest('.npc').dataset.i,1);save();renderNPCs();renderLedger()});
+$('#npcAdd').onclick=()=>{const s=cur();const nn={name:'新人物',role:'',desc:'',relation:'尚未見面',impression:''};ensureVals(s,nn);s.state.npcs.push(nn);save();renderNPCs();renderLedger();const i=$('#npcList .npc:last-child .nm');i.focus();i.select()};
+$('#npcGen').onclick=async e=>{
+  const btn=e.currentTarget,o=$('#npcOut'),s=cur();if(btn.disabled)return;
+  btn.disabled=true;o.className='test';o.textContent='正在想像新人物…';
+  const w=s.world;
+  const ask=`根據下面的世界觀，創造一位可能出現在這個故事裡的原創人物，必須是成年人。\n只輸出一行 JSON：{"name":"名字","role":"身分，10 字以內","desc":"外貌、個性與目的，50 字以內"}\n不要和這些人重名：${s.state.npcs.map(x=>x.name).join('、')}\n\n世界：${[w.name,w.setting,w.rules,w.extra].filter(Boolean).join('\n')||'現代都市'}\n主要角色：${s.lead.name}，${s.lead.tagline||''}`;
+  try{
+    const raw=await callAPI('你是故事設定助手，只輸出 JSON，不要加任何說明。',[{role:'user',content:ask}],{maxTokens:400});
+    const j=JSON.parse((raw.match(/\{[\s\S]*\}/)||[''])[0]);
+    const name=str(j.name).slice(0,20);if(!name)throw new Error('格式不對');
+    if(s.state.npcs.find(x=>x.name===name)){o.className='test';o.textContent=`「${name}」已經在名冊裡了`}
+    else{const nn={name,role:str(j.role).slice(0,30),desc:str(j.desc).slice(0,200),relation:'尚未見面',impression:''};ensureVals(s,nn);s.state.npcs.push(nn);save();renderNPCs();renderLedger();o.className='test ok';o.textContent=`新增了「${name}」，故事裡會適時讓他登場`}
+  }catch(err){o.className='test bad';o.textContent=/連線|API|Key|模型|端點/.test(err.message)?err.message:'這次生成失敗，再按一次試試看。'}
+  finally{btn.disabled=false}
+};
+$('#provSeg').addEventListener('change',e=>{S.api.provider=e.target.value;save();fillApi();renderTop()});
+$('#f-key').addEventListener('input',e=>{S.api.keys[S.api.provider]=e.target.value.trim();save();renderTop()});
+$('#f-model').addEventListener('input',e=>{S.api.models[S.api.provider]=e.target.value.trim();save();renderTop()});
+$('#f-endpoint').addEventListener('input',e=>{S.api.endpoint=e.target.value.trim();save()});
+$('#f-temp').addEventListener('input',e=>{S.api.temperature=Number(e.target.value);$('#tempOut').textContent=S.api.temperature.toFixed(2);save()});
+$('#f-max').addEventListener('input',e=>{S.api.maxTokens=parseInt(e.target.value)||1500;save()});
+$('#f-ctx').addEventListener('input',e=>{S.api.context=parseInt(e.target.value)||30;save()});
+$('#showKey').onclick=()=>{const k=$('#f-key'),show=k.type==='password';k.type=show?'text':'password';$('#showKey').textContent=show?'隱藏':'顯示'};
+$('#testBtn').onclick=async()=>{
+  const o=$('#testOut');o.className='test';o.textContent='測試中…';
+  try{const t=(await callAPI('你是連線測試助手。',[{role:'user',content:'請只回覆「連線成功」。'}],{maxTokens:64})).trim();o.className='test ok';o.textContent=t?'連線成功：'+t.slice(0,30):'已連上，但回覆是空的；故事進行時可調高輸出上限。'}
+  catch(e){o.className='test bad';o.textContent=e.message}
+};
+$('#avFile').addEventListener('change',e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{const z=256,cv=document.createElement('canvas');cv.width=cv.height=z;const k=Math.max(z/img.width,z/img.height),w=img.width*k,h=img.height*k;cv.getContext('2d').drawImage(img,(z-w)/2,(z-h)/2,w,h);cur().lead.avatar=cv.toDataURL('image/jpeg',.86);URL.revokeObjectURL(url);save();fillForm();renderAll()};
+  img.onerror=()=>{URL.revokeObjectURL(url);toast('這個檔案無法當作圖片讀取')};
+  img.src=url;
+});
+$('#avDel').onclick=()=>{cur().lead.avatar='';save();fillForm();renderAll()};
+$('#pkGrid').addEventListener('click',e=>{
+  const b=e.target.closest('.tpl');if(!b)return;closePicker();
+  if(b.dataset.k==='blank'){const s=norm(blankStory());s.user.gender=S.prefs.gender;s.user.romance=S.prefs.romance;s.opts.endings=S.prefs.endings;addStory(s);openSheet('world');toast('先寫下世界和你的身分，再按「開始故事」')}
+  else{const t=TPL[+b.dataset.k];addStory(fromTplData(t.d,S.prefs.gender,S.prefs.romance,S.prefs.endings));toast(`進入「${t.d.world.name}」`)}
+});
+$('#pkGender').addEventListener('change',e=>{S.prefs.gender=e.target.value;save()});
+$('#pkRom').addEventListener('change',e=>{S.prefs.romance=e.target.value;save()});
+$('#pkEnd').addEventListener('change',e=>{S.prefs.endings=e.target.value;save()});
+$('#swatches').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;const k=b.dataset.k;if(k==='custom'){const c=lookColors();S.look.accent=c.a;S.look.bg=c.bg;S.look.preset='custom'}else{S.look.preset=k;S.look.accent=LOOKS[k].a;S.look.bg=LOOKS[k].bg}save();applyLook();fillLook()});
+$('#lk-accent').addEventListener('input',e=>{const c=lookColors();S.look.bg=c.bg;S.look.accent=e.target.value;S.look.preset='custom';save();applyLook();fillLook()});
+$('#lk-bg').addEventListener('input',e=>{const c=lookColors();S.look.accent=c.a;S.look.bg=e.target.value;S.look.preset='custom';save();applyLook();fillLook()});
+$('#lk-size').addEventListener('input',e=>{S.look.size=parseInt(e.target.value)||18;$('#lk-sizeOut').textContent=S.look.size+'px';save();applyLook()});
+$('#lk-reset').onclick=()=>{S.look={preset:'rose',accent:'#D2445F',bg:'#FFF6F4',size:18};save();applyLook();fillLook();toast('已恢復預設外觀')};
+$('#pkClose').onclick=closePicker;
+$('#picker').addEventListener('click',e=>{if(e.target.id==='picker')closePicker()});
+$('#importFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{importAny(JSON.parse(await f.text()))}catch(err){toast('匯入失敗：'+(err.message||'檔案格式不正確'))}
+});
+
+renderAll();
+}
+</script>
+</body>
+</html>
