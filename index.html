@@ -196,6 +196,26 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .tpl .g{font-size:13px;font-weight:700;color:var(--rose2);background:var(--peach);padding:2px 10px;border-radius:999px;white-space:nowrap}
 .tpl b{font:700 19px/1.3 var(--serif)}
 .tpl small{color:var(--mute);font-size:13px;line-height:1.55}
+.kvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin:8px 0}
+.kvs span{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-size:14px;display:flex;justify-content:space-between;gap:8px;min-width:0}
+.kvs em{font-style:normal;color:var(--mute);white-space:nowrap}
+.kvs b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.scard{border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:4px 14px;margin:4px 0 10px}
+.scard summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--rose2);min-height:40px;display:flex;align-items:center}
+.sc-p{border-top:1px solid var(--line);padding:8px 0 6px;font-size:14px}
+.sc-p small{color:var(--mute);margin-left:6px;font-size:13px}
+.attrs{margin:3px 0 0;font-size:13px;color:var(--ink)}
+.cr-body{overflow-y:auto;min-height:0;padding:0 22px 12px}
+.cr-sec h4{font-weight:700;font-size:17px;margin:20px 0 10px;color:var(--rose2)}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:2px 0 14px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 14px;min-height:48px;font:inherit;cursor:pointer}
+.opt b{display:block;font-weight:700}
+.opt small{color:var(--mute);font-size:13px;line-height:1.5}
+.opt[aria-pressed=true]{border-color:var(--rose);background:var(--blush);box-shadow:inset 0 0 0 1px var(--rose)}
+.flabel{font-weight:600;margin:0 0 6px}
+.cr-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 22px 18px;border-top:1px solid var(--line);background:var(--paper)}
+.cr-err{color:var(--rose2);font-size:14px;margin:0;width:100%}
+.cr-err:empty{display:none}
 .tpl.blank{border-style:dashed;background:var(--paper);justify-content:center}
 .npc .vals{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 14px}
 .npc .vals label{display:flex;align-items:center;gap:6px;font-size:14px}
@@ -249,7 +269,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .hint{display:none}
 .prose p{font-size:calc(var(--story) - 1px)}
 }
-@media(max-width:600px){.picker{padding:0;place-items:stretch}.pk-card{border-radius:0;height:100dvh;max-height:none;overflow-y:auto;overscroll-behavior:contain}.pk-grid{overflow:visible;min-height:auto}.pk-card .shead{position:sticky;top:0;background:var(--paper);z-index:2}
+@media(max-width:600px){.picker{padding:0;place-items:stretch}.pk-card{border-radius:0;height:100dvh;max-height:none;overflow-y:auto;overscroll-behavior:contain}.pk-grid,.cr-body{overflow:visible;min-height:auto}.cr-foot{position:sticky;bottom:0}.pk-card .shead{position:sticky;top:0;background:var(--paper);z-index:2}
 .seg,.two{grid-template-columns:minmax(0,1fr)}.sbody{padding:16px 16px 28px}.npc{grid-template-columns:minmax(0,1fr) auto}.npc .rl{grid-column:1/-1;order:5}}
 @media(prefers-reduced-motion:reduce){.writing i{animation:none}.sheet,.side,.ledger,.scrim,.toast{transition:none}}
 </style>
@@ -267,7 +287,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
         <span><b>模型連線</b><small id="apiSum"></small></span>
       </button>
-      <p class="ver">戀語 版本 1.7（12/10）</p>
+      <p class="ver">戀語 版本 1.9（12/10）</p>
     </div>
   </aside>
 
@@ -374,6 +394,8 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
       </div>
       <label class="f">你的身分<input type="text" id="st-id" data-c="state.identity"></label>
       <label class="f">名聲<input type="text" id="st-rep" data-c="state.reputation"></label>
+      <label class="f">主角屬性<textarea id="st-player" placeholder="一行一項，例如：境界：練氣三層" style="min-height:120px"></textarea><small>格式是「名稱：數值」，一行一項。故事進行時 AI 會自動更新。</small></label>
+      <div class="row"><button type="button" class="btn pri" id="playerGen">依世界觀產生屬性</button><button type="button" class="btn" id="playerUndo" hidden>復原</button><span class="test" id="playerOut" role="status"></span></div>
       <label class="f">目前目標<textarea id="st-goal" data-c="state.goal" style="min-height:64px"></textarea></label>
       <label class="f">隨身物品<textarea id="st-items" data-c="state.items" data-list="1" placeholder="一行一樣"></textarea></label>
       <label class="f">重要事件<textarea id="st-ev" data-c="state.events" data-list="1" style="min-height:120px" placeholder="一行一件，由舊到新"></textarea></label>
@@ -390,6 +412,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
         <label class="f">文風<select id="r-sty" data-c="opts.style"><option value="blend">含蓄留白＋白描懸疑</option><option value="elegant">古風耽美，細膩含蓄</option><option value="terse">懸疑白描，短句緊湊</option><option value="">不指定</option></select></label>
       </div>
       <label class="f">每段長度<select id="r-len" data-c="opts.length"><option value="short">短，節奏快</option><option value="mid">適中</option><option value="long">長，描寫細膩</option></select></label>
+      <label class="chk"><input type="checkbox" id="r-cards" data-c="opts.cards"><span>每段故事後顯示狀態卡<small>在故事下方顯示主角屬性和本段出場人物</small></span></label>
       <label class="chk"><input type="checkbox" id="r-fix" data-c="opts.autoFix"><span>沒收到數值時自動補算<small>有些模型常忘記附上數值變化，開啟後會自動再問一次（每段可能多用一次額度）</small></span></label>
       <label class="chk"><input type="checkbox" id="r-ch" data-c="opts.choices"><span>每段提供行動選項<small>每段故事後給三個可以點的選項，也可以照樣自由輸入</small></span></label>
       <label class="chk"><input type="checkbox" id="r-npc" data-c="opts.npc"><span>讓新人物登場<small>劇情需要時，AI 會安排新角色出現並記進人物名冊</small></span></label>
@@ -422,10 +445,18 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
     <div class="pk-opts">
       <div><b>你在故事裡是</b><span class="pill" id="pkGender"><label><input type="radio" name="pkg" value="male">男生</label><label><input type="radio" name="pkg" value="female">女生</label><label><input type="radio" name="pkg" value="">不指定</label></span></div>
       <div><b>戀愛向</b><span class="pill" id="pkRom"><label><input type="radio" name="pkr" value="BL">BL</label><label><input type="radio" name="pkr" value="BG">BG</label><label><input type="radio" name="pkr" value="GL">GL</label><label><input type="radio" name="pkr" value="">不限</label></span></div>
-      <div><b>主角名字</b><input type="text" id="pkName" maxlength="12" placeholder="留空會用預設名字" style="border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 14px;font-size:16px;min-height:40px;width:12em"></div>
       <div><b>死亡與結局</b><span class="pill" id="pkEnd"><label><input type="radio" name="pke" value="off">關閉</label><label><input type="radio" name="pke" value="normal">一般</label><label><input type="radio" name="pke" value="hard">殘酷</label></span></div>
     </div>
     <div class="pk-grid" id="pkGrid"></div>
+  </div>
+</div>
+
+<div class="picker" id="creator" role="dialog" aria-modal="true" aria-labelledby="crTitle" hidden>
+  <div class="pk-card">
+    <div class="shead"><h3 id="crTitle">角色創建</h3><button class="ib" id="crClose" aria-label="關閉"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p class="pk-sub" id="crSub"></p>
+    <div class="cr-body" id="crBody"></div>
+    <div class="cr-foot"><label class="chk"><input type="checkbox" id="crOpen" checked><span>使用模板的開場<small>取消勾選，AI 會依你的設定寫開場</small></span></label><button class="btn pri" id="crGo">開始故事</button><p class="cr-err" id="crErr" role="alert"></p></div>
   </div>
 </div>
 
@@ -450,6 +481,8 @@ const PROV={
 const TPL=[
 {genre:'ABO',hook:'Alpha、Beta、Omega 第二性別與信息素的現代都市',d:{
   stats:[['好感','對你的喜愛與心動',false,50],['信任','願意相信你、站在你這邊',false,40],['警戒','察覺你的秘密或對你懷有敵意，太高會揭穿或傷害你',true,10]],
+  pattrs:[['第二性別','Omega'],['工作表現',50],['信息素穩定',80],['存款',30000]],
+  creation:{bg:'剛進星港集團擔任執行長特助，還沒讓公司裡任何人知道自己的第二性別。',idph:'例：執行長特別助理、新進設計師、實習生',secs:[{title:'【二】第二性別',fields:[{key:'sg',label:'第二性別',type:'choice',opts:[['Omega','信息素香甜，有發情期，需要抑制劑',{第二性別:'Omega'}],['Beta','幾乎聞不到信息素，不受發情期影響',{第二性別:'Beta',信息素穩定:'+20'}],['Alpha','體能與壓迫感強，易感期情緒不穩',{第二性別:'Alpha'}],['隱性分化','檢測結果異常，連自己都不確定',{第二性別:'未知',信息素穩定:'-20'}]]},{key:'scent',label:'信息素氣味',type:'text',ph:'例：白桃、雪松、雨後青草',attr:'信息素'}]}]},
   lead:{name:'陸承硯',tagline:'冷淡克制的頂級 Alpha，集團年輕執行長',appearance:'二十八歲，身形高挑，總穿深灰西裝、戴銀框眼鏡，左手戴一只舊錶。信息素是雪松混著冷雨的氣味。',personality:'表面冷淡、說話簡短，實際上細心又護短。極度自律，最看不慣有人用信息素壓迫別人。',style:'語氣低沉平穩，句子短，很少用語氣詞。在意一個人時，會用行動代替說話。',background:'家族企業繼承人，十八歲分化成頂級 Alpha 後一直被各方勢力拉攏。母親是 Omega，所以他格外重視第二性別的平等。',relation:'你是他新來的特別助理，剛到職一週。'},
   leadState:{affection:40,relation:'上司',impression:'還在觀察這個新來的助理'},
   world:{name:'星港市',setting:'現代都市。人類除了男女之外，還分為 Alpha、Beta、Omega 三種第二性別，大多在十六到十八歲「分化」。',rules:'・Alpha（約一成）：體能與領導力強，信息素帶有壓迫感，易感期時情緒不穩、佔有欲強。\n・Beta（約八成）：幾乎聞不到信息素，不受發情期影響。\n・Omega（約一成）：信息素香甜，定期有發情期，需要使用抑制劑。\n・每個人的信息素都有獨特氣味，例如雪松、白桃、雨後青草。\n・Alpha 咬後頸腺體可留下「臨時標記」；「終身標記」代表伴侶結合，社會上等同婚約。\n・法律規定公共場所須佩戴阻隔貼，並隨身攜帶抑制劑。',extra:'星港集團、第一醫院第二性別科、24 小時抑制劑販賣機、競爭對手顧氏集團。'},
@@ -460,6 +493,8 @@ const TPL=[
   choices:['接過外套，低聲道謝','婉拒外套，自己把阻隔貼按好','問他怎麼這麼晚還沒下班']}},
 {genre:'哨嚮',hook:'哨兵、嚮導、精神圖景與結合的近未來',d:{
   stats:[['好感','對你的喜愛與心動',false,50],['信任','願意相信你、站在你這邊',false,40],['敵意','對你的排斥與攻擊性，太高會在精神上或實際上傷害你',true,10]],
+  pattrs:[['類型','嚮導'],['等級','B'],['精神力','100/100'],['任務評價',50]],
+  creation:{bg:'剛結束訓練，被分配到白塔總部。',idph:'例：新分配的嚮導、黑盾新兵',secs:[{title:'【二】覺醒',fields:[{key:'type',label:'覺醒類型',type:'choice',opts:[['嚮導','能進入精神圖景做疏導',{類型:'嚮導'}],['哨兵','五感與體能超群，但感官容易過載',{類型:'哨兵',精神力:'80/80'}]]},{key:'lv',label:'等級',type:'choice',def:1,opts:[['C 級','能力平平，不惹人注意',{等級:'C'}],['B 級','中上水準',{等級:'B'}],['A 級','少見的高手',{等級:'A',任務評價:'+10'}],['S 級','全塔屈指可數，備受矚目',{等級:'S',任務評價:'+20'}]]},{key:'spirit',label:'精神體',type:'text',ph:'例：白狐、渡鴉、雪豹',attr:'精神體'}]}]},
   lead:{name:'祁燼',tagline:'白塔最強也最難搞的 S 級哨兵',appearance:'二十六歲，黑髮略長，眉骨有一道淡疤，總穿黑色作戰服、戴半指手套。精神體是一頭銀灰色的狼。',personality:'桀驁不馴、嘴上不饒人，討厭被管束，對嚮導抱有戒心。但對認可的人極度忠誠，受傷了也不肯說。',style:'說話帶刺，愛用反問句，偶爾冷笑。情緒有波動時，精神體會比他先露出真心。',background:'十六歲覺醒，曾因前任嚮導背叛而差點陷入神遊，從此拒絕所有疏導。',relation:'你是白塔指派給他的新嚮導，兩人的匹配度高達 97%。'},
   leadState:{affection:30,relation:'測試搭檔',impression:'對你充滿戒心，精神體卻很親近你',vals:{敵意:35}},
   world:{name:'白塔',setting:'近未來。人類中出現了「覺醒者」，分為哨兵與嚮導，各國設立「白塔」統一管理、訓練與派遣。',rules:'・哨兵：五感與體能遠超常人，但感官容易過載，嚴重時會陷入「神遊」失去意識。\n・嚮導：擁有精神力，能進入哨兵的「精神圖景」做精神疏導，安撫暴走的感官。\n・每位覺醒者都有「精神體」，多半是動物，普通人看不見。\n・精神圖景是內心世界的具象化，讓人進入代表極深的信任。\n・匹配度高的哨兵與嚮導可以「結合」，成為終身搭檔，能感應彼此的情緒。\n・長期得不到疏導的哨兵會逐漸失控。',extra:'白塔總部建在海上，哨兵作戰部隊叫「黑盾」，嚮導部門稱「燈塔科」。'},
@@ -470,6 +505,8 @@ const TPL=[
   choices:['伸手輕撫那頭狼','站在原地，等祁燼先表態','直接問他為什麼拒絕所有嚮導']}},
 {genre:'武俠',hook:'門派林立、秘笈現世的架空古代江湖',d:{
   stats:[['好感','對你的喜愛與心動',false,50],['信任','願意相信你、站在你這邊',false,40],['殺意','想除掉你的念頭，太高就會動手',true,10]],
+  pattrs:[['內力','30/100'],['武學','三流'],['聲望',10],['銀兩',20]],
+  creation:{bg:'隱瞞身分在外遊歷，身上似乎藏著《歸元經》的線索。',idph:'例：金燕山莊少主、青嵐山弟子、江湖浪子',secs:[{title:'【二】出身與武學',fields:[{key:'from',label:'出身',type:'choice',opts:[['富家子弟','家底豐厚，人情世故周到',{銀兩:'+200'}],['名門正派','師門有名，規矩也多',{聲望:'+20',武學:'二流'}],['江湖浪子','無門無派，見多識廣',{聲望:'+5'}],['醫谷傳人','懂醫術毒術，武功平平',{武學:'不入流'}]]},{key:'skill',label:'擅長',type:'choice',opts:[['劍法','',{擅長:'劍法'}],['刀法','',{擅長:'刀法'}],['輕功','',{擅長:'輕功'}],['暗器','',{擅長:'暗器'}],['醫術','',{擅長:'醫術'}]]}]}]},
   lead:{name:'蕭寒舟',tagline:'夜雨樓排名第一的殺手',appearance:'二十七歲，一身黑衣，腰間懸著無鞘細劍，左眼下有顆淚痣，常戴斗笠遮住半張臉。',personality:'寡言冷靜、殺伐果斷，卻堅守不殺婦孺的原則。不懂得表達關心，只會默默去做。',style:'惜字如金，口吻古風，自稱「在下」，偶爾冷冷吐出一句毒舌。',background:'自幼被暗殺組織夜雨樓收養訓練。這次接下刺殺你的任務，卻在出手前一刻改了主意，他自己也說不清為什麼。',relation:'你本是他的刺殺目標。'},
   leadState:{affection:25,relation:'放棄刺殺的刺客',impression:'不明白自己為何下不了手'},
   world:{name:'大昭江湖',setting:'架空古代王朝「大昭」，朝廷式微，江湖門派林立，恩怨情仇不斷。',rules:'・武功分外功與內功，內力深厚者能飛簷走壁、隔空傷人，輕功與點穴是常見功夫。\n・江湖以「武林盟」為首，名門有劍宗青嵐山、般若寺，另有暗殺組織「夜雨樓」與富甲一方的「金燕山莊」。\n・江湖規矩：恩怨分明、禍不及家人、比武點到為止。\n・傳聞失傳的武學秘笈《歸元經》重現江湖，各方都在搶奪。',extra:'臨安城的醉仙樓是情報集散地；城外有渡口、竹林與深山客棧。'},
@@ -480,6 +517,8 @@ const TPL=[
   choices:['叫住他，問是誰買你的命','悄悄跟上他','聽他的話，另找地方落腳']}},
 {genre:'宮廷',hook:'朝堂權謀與後宮位分的架空古代王朝',d:{
   stats:[['好感','對你的喜愛與心動',false,50],['信任','願意相信你、站在你這邊',false,40],['懷疑','對你的身分與動機起疑，太高會揭發你，宮中犯錯可能喪命',true,10]],
+  pattrs:[['品階','從九品'],['宮中聲望',10],['銀兩',15]],
+  creation:{bg:'出身沒落的書香世家，家族在三年前因一樁冤案敗落。',idph:'留空就用下面選的身分',secs:[{title:'【二】入宮身分',fields:[{key:'role',label:'身分',type:'choice',setsId:true,def:{female:1},opts:[['太醫院醫官','懂醫術，能出入各宮',{品階:'從九品'}],['尚儀局女官','掌禮儀文書，熟知宮規',{品階:'從八品'},{variant:'female'}],['新科探花','翰林院編修，前途看好',{品階:'正七品',宮中聲望:'+10'},{noOpen:true}],['和親質子','異國而來，身分尷尬',{品階:'無',宮中聲望:'+20'},{noOpen:true}]]}]}]},
   lead:{name:'裴景淵',tagline:'手握重兵的攝政王，皇帝的親叔叔',appearance:'二十九歲，身形頎長，常穿玄色繡金蟒袍，腰間佩一枚白玉環。眉眼冷峻，笑起來卻有幾分漫不經心。',personality:'城府極深、處事狠絕，朝臣都怕他。對外人冷淡疏離，對在意的人卻會不動聲色地護在身後，嘴上從不承認。',style:'語氣慵懶從容，自稱「本王」，說話留三分，常用反問試探人心。',background:'先帝臨終託孤，命他輔佐年僅十六歲的新帝。朝中傳言他有意篡位，太后一派處處提防他。他真正想要的，只有他自己知道。',relation:'初次相遇。'},
   leadState:{affection:30,relation:'初次相遇',impression:'覺得這個醫官膽子不小',vals:{懷疑:25}},
   world:{name:'大胤王朝',setting:'架空古代王朝，新帝年幼登基，攝政王與太后兩派明爭暗鬥，前朝後宮暗流洶湧。',rules:'・後宮位分由高到低：皇后、貴妃、妃、嬪、貴人、常在、答應。\n・宮中有六尚局管理宮務，女官憑才學任職，二十五歲可放出宮。\n・朝堂由攝政王總攬軍政，內閣首輔處理政務，「玄衣衛」直屬皇帝，負責監察百官。\n・宮規森嚴：見貴人須行禮，夜間無令牌不得在宮道行走，私相授受是重罪。\n・皇帝自稱「朕」，太后自稱「哀家」，親王自稱「本王」。',extra:'太和殿、慈寧宮（太后居所）、御花園、尚儀局、攝政王府、冷宮。'},
@@ -493,16 +532,23 @@ const TPL=[
   choices:['跪下請罪，說明自己迷路','抬起頭直視他','說是奉太后之命送藥，想脫身']}},
 {genre:'修仙',hook:'靈根、境界、宗門與飛升的修真世界',d:{
   stats:[['好感','對你的喜愛與心動',false,50],['信任','願意相信你、站在你這邊',false,40],['猜忌','懷疑你另有所圖，太高會出手對付你',true,10]],
+  pattrs:[['境界','練氣三層'],['修為','300/1000'],['主修','劍修'],['根骨',30],['悟性',30],['魅力',30],['氣運',30],['機緣',30],['戰力',120],['靈石',5]],
+  creation:{bg:'剛入天衍宗三個月，被劍尊晏清辭收為唯一的親傳弟子。',idph:'例：天衍宗親傳弟子、外門弟子、凡城孤兒、獨行散修',secs:[
+    {title:'【二】靈根（決定修煉速度）',fields:[{key:'root',label:'靈根品級',type:'choice',def:3,opts:[['雜靈根','修煉緩慢，但心性堅韌',{靈根:'雜靈根',悟性:'+5'}],['普通靈根','修煉速度一般',{靈根:'普通靈根'}],['上品靈根','修煉快，宗門看重',{靈根:'上品靈根',根骨:'+10'}],['單靈根','萬中無一，修煉極快',{靈根:'單靈根',根骨:'+20',機緣:'+10'}],['變異靈根','稀有天賦，容易招人覬覦',{靈根:'變異靈根',根骨:'+20',氣運:'+10'}]]},{key:'elem',label:'靈根元素',type:'text',ph:'例：雷、冰、火（可選金木水火土風雷冰）',attr:'靈根元素'}]},
+    {title:'【三】先天體質（開局唯一，之後無法更改）',fields:[{key:'body',label:'體質',type:'choice',opts:[['凡體','沒有特殊體質，也不惹人注意',{體質:'凡體'}],['先天道體','突破少有瓶頸，各項資質都好',{體質:'先天道體',根骨:'+15',悟性:'+15',魅力:'+15',氣運:'+15',機緣:'+15'}],['先天劍骨','劍道天賦極高',{體質:'先天劍骨',悟性:'+20',戰力:'+40'}],['不滅之軀','肉身強橫，難以殺死',{體質:'不滅之軀',根骨:'+25',戰力:'+30'}],['玲瓏丹體','煉丹奇才',{體質:'玲瓏丹體',悟性:'+20',機緣:'+10'}],['鴻運之體','氣運極佳，奇遇頻發',{體質:'鴻運之體',氣運:'+30',機緣:'+15'}]]}]},
+    {title:'【四】主修體系',fields:[{key:'path',label:'主修',type:'choice',def:1,opts:[['法修','均衡正統',{主修:'法修'}],['劍修','攻擊爆發，和師尊同一條路',{主修:'劍修',戰力:'+20'}],['體修','肉身強橫',{主修:'體修',根骨:'+10'}],['丹修','煉丹輔助，人緣好',{主修:'丹修',機緣:'+5'}],['陣修','符陣控場',{主修:'陣修',悟性:'+5'}]]}]}]},
   lead:{name:'晏清辭',tagline:'天衍宗最年輕的化神期劍尊',callUser:'徒兒',appearance:'外表約二十七、八歲，實際已修行三百餘年。白衣勝雪，墨髮以玉簪束起，眉目清冷。本命劍名為「霜寂」。',personality:'清冷寡言、不近人情，修無情道多年。其實心軟，對弟子嘴上嚴厲，私下會悄悄替你備好丹藥。',style:'說話簡潔、語氣淡漠，用古風措辭，自稱「本座」或「為師」。',background:'三百年前一劍平定魔潮，此後閉關不出。這次破例出關，只為收一名親傳弟子，原因從未對人說起。',relation:'你是他唯一的親傳弟子。'},
-  leadState:{affection:35,relation:'師尊',impression:'嘴上嚴厲，其實在意你的進度'},
+  leadState:{affection:35,relation:'師尊',impression:'嘴上嚴厲，其實在意你的進度',attrs:{境界:'化神後期',本命劍:'霜寂'}},
   world:{name:'九霄界',setting:'修真世界，凡人與修士並存。修士吸納天地靈氣修煉，追求長生與飛升。',rules:'・境界由低到高：練氣、築基、金丹、元嬰、化神、煉虛、合體、大乘、渡劫，渡劫成功即可飛升。\n・資質看「靈根」：分金木水火土五行，單靈根最稀有，雜靈根修行緩慢。\n・壽元隨境界增長，築基約兩百年，金丹約五百年。\n・宗門有劍修聖地天衍宗、丹道世家藥王谷，以及魔修盤踞的幽冥淵。\n・師徒名分嚴謹，「師尊」地位如父母。',extra:'天衍宗主峰「凌霄峰」終年積雪，山腳有凡人城鎮青石鎮。三個月後舉行宗門大比。'},
   user:{persona:'你是天衍宗新入門的弟子（可以自行修改），身懷罕見的單靈根。'},
-  npcs:[{name:'蘇小滿',role:'同門師姐，築基期',desc:'活潑愛吃，總纏著你打聽師尊的八卦。',relation:'師姐',affection:60},{name:'墨離',role:'幽冥淵魔修',desc:'與晏清辭有三百年恩怨，行事亦正亦邪。',relation:'尚未見面',affection:50,vals:{猜忌:30}}],
+  npcs:[{name:'蘇小滿',role:'同門師姐，築基期',attrs:{境界:'築基初期'},desc:'活潑愛吃，總纏著你打聽師尊的八卦。',relation:'師姐',affection:60},{name:'墨離',role:'幽冥淵魔修',attrs:{境界:'元嬰巔峰'},desc:'與晏清辭有三百年恩怨，行事亦正亦邪。',relation:'尚未見面',affection:50,vals:{猜忌:30}}],
   state:{time:'入門第九十日 清晨',location:'天衍宗・凌霄峰練劍坪',identity:'劍尊晏清辭的親傳弟子（練氣三層）',reputation:'宗門弟子私下議論：劍尊為何偏偏收你為徒',items:['木劍','師尊給的護身玉符','下品靈石五枚'],goal:'在宗門大比前突破練氣五層。'},
   opening:'凌霄峰終年積雪，練劍坪上只有你一個人，和第三十七根被你劈歪的木樁。\n\n一道劍氣無聲掠過，木樁斷面平整如鏡。白衣身影落在你身後，帶著雪的寒意。\n\n「第三十七次了。」晏清辭的聲音淡淡的，聽不出喜怒。他握住你持劍的手腕，冰涼的指尖調整著角度。「靈力走手少陽經，不是讓你用蠻力。」\n\n他鬆開手，退後一步：「再來。」\n\n山門方向忽然傳來鐘聲，三短一長，是宗門有外客來訪的訊號。',
   choices:['照師尊的指點再練一次','問師尊鐘聲是怎麼回事','藉機請師尊示範一招']}},
 {genre:'西幻',hook:'魔法、騎士、精靈與失落龍族的奇幻大陸',d:{
   stats:[['好感','對你的喜愛與心動',false,50],['信任','願意相信你、站在你這邊',false,40],['懷疑','懷疑你的來歷或忠誠，太高會出賣或對付你',true,10]],
+  pattrs:[['等級',1],['生命','100/100'],['魔力','80/80'],['金幣',50]],
+  creation:{bg:'奉王命前往北境，調查魔物異變的原因。',idph:'例：魔法塔派遣的魔法師',secs:[{title:'【二】種族與職業',fields:[{key:'race',label:'種族',type:'choice',opts:[['人類','適應力強',{種族:'人類'}],['精靈','長壽，親近自然魔法',{種族:'精靈',魔力:'120/120'}],['半精靈','兩邊都不完全接納你',{種族:'半精靈',魔力:'100/100'}],['獸人','體能強，常受人類歧視',{種族:'獸人',生命:'140/140'}],['矮人','擅長鍛造，酒量驚人',{種族:'矮人',生命:'130/130'}]]},{key:'job',label:'職業',type:'choice',opts:[['魔法師','元素魔法',{職業:'魔法師'}],['治癒師','稀有的治癒魔法',{職業:'治癒師'}],['弓箭手','百步穿楊',{職業:'弓箭手',魔力:'30/30'},{noOpen:true}],['盜賊','開鎖、潛行、打探情報',{職業:'盜賊',金幣:'+100'},{noOpen:true}]]}]}]},
   lead:{name:'雷恩・艾斯特',tagline:'白薔薇騎士團最年輕的團長',callUser:'閣下',appearance:'二十五歲，金髮碧眼，穿著刻有薔薇紋章的銀色鎧甲，披著深藍披風，身上有淡淡的鐵與玫瑰香。',personality:'正直溫柔、彬彬有禮，對所有人都很紳士，唯獨在你面前常常不知所措。責任感強到有點固執。',style:'用敬語說話，稱呼你「閣下」，緊張時會結巴。',background:'平民出身，憑實力當上團長。他藏著一個秘密：自己身上流著早已消失的龍族之血。',relation:'奉王命護送你前往北境。'},
   leadState:{affection:45,relation:'護衛騎士',impression:'對你有些緊張，又格外認真'},
   world:{name:'艾瑟蘭大陸',setting:'中世紀風格的奇幻大陸，人類王國、精靈森林與矮人山城並存，北方是被詛咒的魔物荒原。',rules:'・魔法源自「以太」，需要天賦與咒文。元素魔法最常見，治癒與空間魔法稀有。\n・種族有人類、精靈（壽命可達千年）、矮人、獸人，以及近乎滅絕的龍族。\n・人類王國「洛維亞」由騎士團守護，教會與魔法塔互相牽制。\n・冒險者公會發放委託，等級從 F 到 S。\n・百年前「龍之戰爭」結束後，龍族據說已全數消失。',extra:'王都洛維亞城有魔法學院、冒險者公會與白薔薇騎士團駐地；北境邊城叫霜堡。'},
@@ -513,6 +559,8 @@ const TPL=[
   choices:['請他起身，伸手扶他','向那位精靈打招呼','直接詢問北境目前的狀況']}},
 {genre:'校園',hook:'社團、期末考與宿舍生活的大學青春',d:{
   stats:[['好感','對你的喜愛與心動',false,50],['信任','願意相信你、站在你這邊',false,40],['誤會','對你的誤解與心結，太高會讓關係破裂',true,10]],
+  pattrs:[['學業',60],['人緣',40],['零用錢',3000]],
+  creation:{bg:'剛上大學的新生。',idph:'例：大一新生',secs:[{title:'【二】大學生活',fields:[{key:'major',label:'科系',type:'text',ph:'例：中文系、資工系',attr:'科系'},{key:'char',label:'個性',type:'choice',opts:[['開朗外向','',{人緣:'+15'}],['安靜內向','',{學業:'+10'}],['毒舌直率','',{人緣:'-5'}],['溫柔體貼','',{人緣:'+10'}]]}]}]},
   lead:{name:'林予安',tagline:'攝影社的學長，大學四年級',appearance:'二十二歲，略長的瀏海、黑框眼鏡，總背著一台舊底片相機，穿寬鬆的米色毛衣。',personality:'溫和慢熱、有點天然，對感興趣的事會突然話多。容易害羞，卻會在重要時刻很勇敢。',style:'語氣輕鬆，常用「欸」「好像」，聊到攝影會講個不停，被戳破心事會慌張地轉移話題。',background:'快畢業了，正在準備人生第一次個展，主題是「這座校園的光」。',relation:'剛認識的學長。'},
   leadState:{affection:50,relation:'剛認識的學長',impression:'覺得你剛好站在光裡'},
   world:{name:'栖霞大學',setting:'現代台灣的一所大學，校園有湖、老榕樹與紅磚圖書館。',rules:'・故事圍繞社團活動、課業、打工與宿舍生活。\n・期中考、期末考、社團成果展和學期末的畢業展是重要事件。',extra:'攝影社社辦在活動中心三樓，暗房在社辦最裡面。學校後門有間營業到深夜的豆花店。'},
@@ -523,6 +571,8 @@ const TPL=[
   choices:['問他剛才拍了什麼','接過入社表單','假裝沒事，繼續看照片']}},
 {genre:'末世',hook:'病毒淪陷、異能覺醒的廢土求生',d:{
   stats:[['好感','對你的喜愛與心動',false,50],['信任','願意相信你、站在你這邊',false,40],['敵意','把你當成威脅，太高會搶奪物資或丟下你',true,10]],
+  pattrs:[['體力','100/100'],['異能','治癒'],['異能值','20/100'],['子彈',0],['食物','兩天份']],
+  creation:{bg:'獨自逃難的倖存者，偷偷覺醒了異能，還沒告訴任何人。',idph:'例：獨自逃難的倖存者',secs:[{title:'【二】異能與過去',fields:[{key:'power',label:'異能',type:'choice',opts:[['治癒','稀有又搶手，也很危險',{異能:'治癒'}],['火','攻擊力強',{異能:'火'}],['冰','和韓烈同一系',{異能:'冰'}],['空間','能收納物資',{異能:'空間',食物:'一週份'}],['沒有異能','普通人，只能靠腦袋',{異能:'無',異能值:'0/0',子彈:'+12'}]]},{key:'job',label:'災變前的職業',type:'text',ph:'例：護理師、外送員、大學生',attr:'過去職業'}]}]},
   lead:{name:'韓烈',tagline:'獨來獨往的冰系異能者',appearance:'二十九歲，短寸頭，左臂有凍傷般的淺藍紋路，穿著破舊的軍綠外套，背著一把改裝步槍。',personality:'冷硬務實、不輕易相信人，嘴上說「各走各的」，卻總會回頭救人。',style:'說話直接簡短，常用命令句，偶爾帶點黑色幽默。',background:'病毒爆發前是特種部隊成員，失去整個小隊後獨自在城市裡求生。',relation:'陌生人。'},
   leadState:{affection:30,relation:'陌生人',impression:'覺得你很麻煩，但沒打算丟下你'},
   world:{name:'灰燼紀元',setting:'病毒爆發三年後，大城市幾乎淪陷，倖存者聚集在零星據點。',rules:'・感染者白天遲緩、夜晚活躍，對聲音特別敏感。\n・少數倖存者覺醒異能，例如火、冰、治癒、空間。\n・物資以罐頭、藥品、子彈作為交換貨幣。\n・「黎明基地」是最大的倖存者據點，由軍方管理，入住需要接受檢疫。',extra:'城市北邊的跨海大橋已經斷了，南方傳說有一座沒有感染者的島。'},
@@ -537,15 +587,15 @@ const DEF_STATS=()=>[{id:'aff',name:'好感',desc:'對你的喜愛與心動',sta
 const SID=['aff','trust','sus','s4','s5'];
 function ensureVals(s,n){if(!n.vals||typeof n.vals!=='object')n.vals={};if(n.affection!=null){if(n.vals.aff==null)n.vals.aff=Number(n.affection)||50;delete n.affection}for(const t of s.stats)if(typeof n.vals[t.id]!=='number')n.vals[t.id]=t.start}
 function byName(s,o){const r={};for(const k in (o||{})){const t=s.stats.find(x=>x.name===k);if(t)r[t.id]=clamp(Number(o[k])||0)}return r}
-const blankState=()=>({time:'',location:'',identity:'',reputation:'',items:[],goal:'',events:[],npcs:[]});
-const blankStory=()=>({id:uid(),title:'',lead:{name:'新角色',tagline:'',avatar:'',callUser:'',appearance:'',personality:'',style:'',background:'',relation:''},world:{name:'',setting:'',rules:'',extra:''},user:{name:'',persona:'',gender:'',romance:''},opening:'',openingChoices:[],memory:'',opts:{length:'mid',choices:true,npc:true,npcFreq:'mid',extra:'',endings:'normal',autoFix:true,pov:'third',style:'blend'},stats:DEF_STATS(),endings:[],initState:blankState(),state:blankState(),turns:[],sample:false});
+const blankState=()=>({time:'',location:'',identity:'',reputation:'',items:[],goal:'',events:[],npcs:[],player:[]});
+const blankStory=()=>({id:uid(),title:'',lead:{name:'新角色',tagline:'',avatar:'',callUser:'',appearance:'',personality:'',style:'',background:'',relation:''},world:{name:'',setting:'',rules:'',extra:''},user:{name:'',persona:'',gender:'',romance:''},opening:'',openingChoices:[],memory:'',opts:{length:'mid',choices:true,npc:true,npcFreq:'mid',extra:'',endings:'normal',autoFix:true,pov:'third',style:'blend',cards:true},stats:DEF_STATS(),endings:[],initState:blankState(),state:blankState(),turns:[],sample:false});
 function norm(s){
   const b=blankStory();
   const o=Object.assign(b,s,{lead:Object.assign(b.lead,s.lead||{}),world:Object.assign(b.world,s.world||{}),user:Object.assign(b.user,s.user||{}),opts:Object.assign(b.opts,s.opts||{}),initState:Object.assign(blankState(),s.initState||{}),state:Object.assign(blankState(),s.state||{}),turns:Array.isArray(s.turns)?s.turns.filter(t=>t&&typeof t.text==='string'):[],id:s.id||uid()});
   if(!Array.isArray(o.stats)||!o.stats.length)o.stats=DEF_STATS();
   o.stats=o.stats.filter(t=>t&&t.id&&t.name).map(t=>({id:t.id,name:t.name,desc:t.desc||'',start:clamp(Number(t.start)||0),bad:!!t.bad}));
   if(!Array.isArray(o.endings))o.endings=[];
-  for(const st of [o.state,o.initState]){for(const k of ['items','events','npcs'])if(!Array.isArray(st[k]))st[k]=[];st.npcs=st.npcs.filter(n=>n&&n.name)}
+  for(const st of [o.state,o.initState]){for(const k of ['items','events','npcs','player'])if(!Array.isArray(st[k]))st[k]=[];st.npcs=st.npcs.filter(n=>n&&n.name)}
   syncLead(o);return o;
 }
 function syncLead(s){
@@ -562,11 +612,28 @@ function toThird(t,name,gender){
   const pr={male:'他',female:'她'}[gender];
   return t.split(/\n/).map(par=>{let n=0;return par.split(/(「[^」]*」)/).map(seg=>seg.startsWith('「')?seg:seg.replace(/你/g,()=>(n++===0||!pr)?name:pr)).join('')}).join('\n');
 }
-function fromTplData(d,gender='',romance='',endings='normal',name=''){
-  d=clone(d);if(gender==='female'&&d.female)deepMerge(d,d.female);delete d.female;
+function addVal(cur,v){
+  const m=String(v).trim().match(/^([+-])\s*(\d+(?:\.\d+)?)$/);if(!m)return null;
+  const d=(m[1]==='-'?-1:1)*Number(m[2]),c=String(cur??'').trim(),f=c.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+  if(f)return `${Math.max(0,Math.min(Number(f[2]),Number(f[1])+d))}/${f[2]}`;
+  if(/^-?\d+(\.\d+)?$/.test(c))return String(Math.round((Number(c)+d)*100)/100);
+  if(!c)return String(d);
+  return null;
+}
+function setAttr(list,k,v){
+  k=String(k).trim().slice(0,10);if(!k)return null;
+  let a=list.find(x=>x.k===k);const nv=addVal(a?.v,v);
+  if(!a){if(list.length>=16)return null;a={k,v:''};list.push(a)}
+  const old=a.v;a.v=(nv??String(v).trim()).slice(0,30);
+  return a.v!==old?{k,old,v:a.v,delta:nv!=null&&old!==''?String(v).trim():null}:null;
+}
+function attrsText(o){return Object.entries(o||{}).filter(([k,v])=>k&&v!=='').map(([k,v])=>`${k} ${v}`).join('・')}
+function fromTplData(d,gender='',romance='',endings='normal',name='',variant=null){
+  d=clone(d);const vr=variant??(gender==='female'?'female':'');if(vr==='female'&&d.female)deepMerge(d,d.female);delete d.female;
+  if(!d.state.player){const pl=[];for(const [k,v] of (d.pattrs||[]))setAttr(pl,k,String(v));d.state.player=pl}
   const s=blankStory();s.opts.endings=endings||'normal';
   if(d.stats)s.stats=d.stats.map((x,i)=>({id:SID[i],name:x[0],desc:x[1],bad:x[2],start:x[3]}));
-  const mk=(n,aff)=>{const o=Object.assign({desc:'',relation:'',impression:''},n);o.vals=Object.assign({aff:aff??50},byName(s,n.vals));delete o.affection;return o};
+  const mk=(n,aff)=>{const o=Object.assign({desc:'',relation:'',impression:'',attrs:{}},n);o.vals=Object.assign({aff:aff??50},byName(s,n.vals));delete o.affection;return o};
   Object.assign(s.lead,d.lead);Object.assign(s.world,d.world);Object.assign(s.user,d.user);
   s.title=d.world.name;s.opening=d.opening;s.openingChoices=d.choices||[];
   s.initState=Object.assign(blankState(),clone(d.state),{npcs:[mk(Object.assign({name:d.lead.name,role:d.lead.tagline,lead:true},d.leadState),d.leadState.affection),...d.npcs.map(n=>mk(n,n.affection))]});
@@ -576,7 +643,7 @@ function fromTplData(d,gender='',romance='',endings='normal',name=''){
 }
 function restart(s){
   s.state=clone(s.initState);syncLead(s);
-  s.turns=s.opening.trim()?[{id:uid(),role:'story',text:s.opening.trim(),t:Date.now(),choices:(s.openingChoices||[]).slice(0,3),changes:[]}]:[];
+  s.turns=s.opening.trim()?[{id:uid(),role:'story',text:s.opening.trim(),t:Date.now(),choices:(s.openingChoices||[]).slice(0,3),changes:[],card:(s.state.player||[]).length?{player:clone(s.state.player),people:s.state.npcs.filter(n=>n.lead).map(n=>n.name)}:null}]:[];
 }
 function sampleStory(){
   const s=fromTplData(TPL[3].d,'female');s.sample=true;
@@ -584,7 +651,8 @@ function sampleStory(){
   const st={time:'入宮第三日 亥時',events:['夜闖御花園，撞見攝政王裴景淵','經書匣裡夾著一張不明紙條，被裴景淵收走'],goal:'查出經書裡的紙條是誰放的、寫了什麼。',npcs:[{name:'裴景淵',delta:{好感:3,懷疑:10},relation:'起了興趣',impression:'這個女官身上有秘密，值得留意'},{name:'沈硯',delta:{信任:-2,懷疑:8},relation:'見過一面',impression:'奉命送你回去，暗中留意你的一舉一動'}],choices:['謝恩後乖乖跟沈硯離開','鼓起勇氣問那張紙條寫了什麼','在路上向沈硯打聽攝政王的事']};
   const before=clone(s.state);
   const text='男人沒有叫你起身。夜風穿過海棠，花瓣落在你捧著的經書匣上。\n\n「慈寧宮？」他低低笑了一聲，像是聽到什麼有趣的事，「太后禮佛向來在辰時，這個時辰送經書，是誰吩咐的？」\n\n你還來不及回答，假山後傳來細微的腳步聲。一名黑衣侍衛無聲地出現，單膝跪地：「王爺，慈寧宮的人往這邊來了。」\n\n王爺。你心裡一沉，果然是攝政王裴景淵。\n\n他垂眸看著你，片刻後伸手，從經書匣裡抽出一張夾在扉頁的紙條，就著燈看了一眼，神色微不可察地變了。\n\n「沈硯，送她回尚儀局。」他把紙條收進袖中，語氣恢復了漫不經心，「今晚的事，本王沒見過你，你也沒見過本王。」';
-  s.turns.push({id:uid(),role:'story',text,t:Date.now(),choices:st.choices,changes:applyState(s,st),before});
+  const ch=applyState(s,st);
+  s.turns.push({id:uid(),role:'story',text,t:Date.now(),choices:st.choices,changes:ch,before,card:{player:clone(s.state.player),people:(st.npcs||[]).map(x=>x.name)}});
   return s;
 }
 const defApi=()=>({provider:'anthropic',keys:{},models:{},endpoint:'',temperature:0.9,maxTokens:4000,context:30});
@@ -622,12 +690,18 @@ function renderTop(){
 function hotLimit(s){return s.opts.endings==='hard'?70:85}
 function meters(s,n){return `<div class="meters">${s.stats.map(t=>{const v=clamp(n.vals?.[t.id]??t.start),hot=t.bad&&v>=hotLimit(s);return `<div class="meter${t.bad?' bad':''}${hot?' hot':''}" title="${esc(t.desc)}"><em>${esc(t.name)}</em><span><i style="width:${v}%"></i></span><b>${v}${hot?' 危險':''}</b></div>`}).join('')}</div>`}
 const END_LABEL={death:'死亡結局',bad:'壞結局',good:'圓滿結局',normal:'結局'};
+function cardHTML(s,m,open){
+  const pl=m.card.player||[],ppl=[...new Set(m.card.people||[])].map(n=>s.state.npcs.find(x=>x.name===n)).filter(Boolean);
+  if(!pl.length&&!ppl.length)return '';
+  return `<details class="scard"${open?' open':''}><summary>${esc(s.user.name||'主角')}的狀態${ppl.length?`・本段人物 ${ppl.length} 位`:''}</summary>${pl.length?`<div class="kvs">${pl.map(p=>`<span><em>${esc(p.k)}</em><b>${esc(p.v)}</b></span>`).join('')}</div>`:''}${ppl.map(n=>`<div class="sc-p"><div><b>${esc(n.name)}</b><small>${esc(n.role||'')}</small>${n.relation?` <span class="rel">${esc(n.relation)}</span>`:''}</div>${attrsText(n.attrs)?`<p class="attrs">${esc(attrsText(n.attrs))}</p>`:''}${n.impression?`<p class="imp">觀察筆記：${esc(n.impression)}</p>`:''}</div>`).join('')}</details>`;
+}
 function renderLedger(){
   const s=cur(),st=s.state;
   const kv=[['身分',st.identity],['名聲',st.reputation],['所在地',st.location],['時間',st.time]].filter(x=>x[1]);
-  const ppl=st.npcs.map(n=>`<div class="person">${npcAv(s,n,'s')}<div><div class="pn"><b>${esc(n.name)}</b>${n.lead?'<span class="star">主要角色</span>':''}<small>${esc(n.role||'')}</small></div>${meters(s,n)}${n.relation?`<span class="rel">${esc(n.relation)}</span>`:''}${n.impression?`<p class="imp">「${esc(n.impression)}」</p>`:''}</div></div>`).join('');
+  const ppl=st.npcs.map(n=>`<div class="person">${npcAv(s,n,'s')}<div><div class="pn"><b>${esc(n.name)}</b>${n.lead?'<span class="star">主要角色</span>':''}<small>${esc(n.role||'')}</small></div>${attrsText(n.attrs)?`<p class="attrs">${esc(attrsText(n.attrs))}</p>`:''}${meters(s,n)}${n.relation?`<span class="rel">${esc(n.relation)}</span>`:''}${n.impression?`<p class="imp">「${esc(n.impression)}」</p>`:''}</div></div>`).join('');
   const ev=st.events.slice().reverse();
   $('#ledger').innerHTML=`<div class="lhead"><h3>故事狀態</h3><button class="btn" data-l="edit">修改</button></div>
+  ${st.player.length?`<section class="lsec"><h4>主角屬性</h4><div class="kvs">${st.player.map(p=>`<span><em>${esc(p.k)}</em><b>${esc(p.v)}</b></span>`).join('')}</div></section>`:''}
   <section class="lsec"><h4>你</h4>${kv.length?`<dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:'<p class="muted">故事開始後會記錄你的身分和處境。</p>'}</section>
   ${st.goal?`<section class="lsec"><h4>目前目標</h4><p class="goal">${esc(st.goal)}</p></section>`:''}
   <section class="lsec"><h4>隨身物品</h4>${st.items.length?`<div class="items">${st.items.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'<p class="muted">身上空空的。</p>'}</section>
@@ -647,8 +721,9 @@ function renderPage(){
       h+=`<div class="turn you" data-id="${esc(m.id)}"><span class="you-tag">你</span><div class="you-text">${fmt(m.text)}</div><div class="acts"><button data-a="edit">編輯</button>${last?'<button data-a="del">刪除</button>':''}</div></div>`;
     }else{
       const chg=(m.changes||[]).length?`<div class="chg">${m.changes.map(c=>`<span class="${esc(c.k||'')}">${esc(c.t)}</span>`).join('')}</div>`:'';
+      const card=s.opts.cards&&m.card?cardHTML(s,m,last):'';
       const end=m.ending?`<div class="ending ${esc(m.ending.type)}"><small>${esc(END_LABEL[m.ending.type]||'結局')}</small><h3>${esc(m.ending.title)}</h3>${m.ending.summary?`<p>${esc(m.ending.summary)}</p>`:''}<div class="row">${last?'<button class="btn pri" data-a="rewind">回到上一個決定</button><button class="btn" data-a="restart">從頭開始</button>':''}</div></div>`:'';
-      h+=`<div class="turn story" data-id="${esc(m.id)}"><div class="prose">${m.text.split(/\n+/).filter(x=>x.trim()).map(p=>`<p>${fmt(p.trim())}</p>`).join('')}</div>${chg}${last&&m.noState&&!m.ending?`<div class="chg"><span class="down">${m.cut?'這段被截斷，沒有數值變化':'這段沒有數值變化'}</span><button class="btn" data-a="fixstate" style="min-height:36px;padding:4px 14px;font-size:14px">補算這段的變化</button></div>`:''}${end}<div class="acts">${last?'<button data-a="regen">重寫這一段</button>':''}<button data-a="edit">編輯</button><button data-a="copy">複製</button>${last?'<button data-a="del">刪除</button>':''}</div></div>`;
+      h+=`<div class="turn story" data-id="${esc(m.id)}"><div class="prose">${m.text.split(/\n+/).filter(x=>x.trim()).map(p=>`<p>${fmt(p.trim())}</p>`).join('')}</div>${chg}${card}${last&&m.noState&&!m.ending?`<div class="chg"><span class="down">${m.cut?'這段被截斷，沒有數值變化':'這段沒有數值變化'}</span><button class="btn" data-a="fixstate" style="min-height:36px;padding:4px 14px;font-size:14px">補算這段的變化</button></div>`:''}${end}<div class="acts">${last?'<button data-a="regen">重寫這一段</button>':''}<button data-a="edit">編輯</button><button data-a="copy">複製</button>${last?'<button data-a="del">刪除</button>':''}</div></div>`;
     }
   });
   if(errFor===s.id&&lastErr)h+=`<div class="err">${esc(lastErr)}<div class="row"><button class="btn" data-a="retry">再試一次</button><button class="btn" data-a="apiset">打開模型連線</button></div></div>`;
@@ -694,8 +769,9 @@ function buildSystem(s){
   const RO={BL:'讀者偏好 BL（男男）的戀愛發展。',BG:'讀者偏好 BG（男女）的戀愛發展。',GL:'讀者偏好 GL（女女）的戀愛發展。'}[s.user.romance]||'';
   sec('主角（讀者扮演）',[nm&&'名字：'+nm,G,RO,s.user.persona].filter(Boolean).join('\n'));
   sec('目前狀態',[st.time&&'時間：'+st.time,st.location&&'地點：'+st.location,st.identity&&'主角身分：'+st.identity,st.reputation&&'主角名聲：'+st.reputation,'主角隨身物品：'+(st.items.join('、')||'無'),st.goal&&'主角目前目標：'+st.goal].filter(Boolean).join('\n'));
+  sec('主角屬性',st.player.map(p=>`${p.k}：${p.v}`).join('、'));
   sec('人物數值的意義（0 到 100）',s.stats.map(t=>`・${t.name}：${t.desc||''}${t.bad?'（越高越危險）':''}`).join('\n'));
-  sec('人物狀態（內部筆記：只用來決定人物怎麼做，絕不可以讓人物或旁白提到這些數值、關係或印象）',st.npcs.map(n=>`・${n.name}${n.role?`（${n.role}）`:''}：${s.stats.map(t=>`${t.name} ${clamp(n.vals?.[t.id]??t.start)}`).join('、')}${n.relation?`；關係「${n.relation}」`:''}${n.impression?`；心裡的想法：${n.impression}`:''}${n.desc?`。設定：${n.desc}`:''}`).join('\n'));
+  sec('人物狀態（內部筆記：只用來決定人物怎麼做，絕不可以讓人物或旁白提到這些數值、關係或印象）',st.npcs.map(n=>`・${n.name}${n.role?`（${n.role}）`:''}：${s.stats.map(t=>`${t.name} ${clamp(n.vals?.[t.id]??t.start)}`).join('、')}${n.relation?`；關係「${n.relation}」`:''}${n.impression?`；心裡的想法：${n.impression}`:''}${attrsText(n.attrs)?`；屬性：${attrsText(n.attrs)}`:''}${n.desc?`。設定：${n.desc}`:''}`).join('\n'));
   const E=s.opts.endings,lim=E==='hard'?80:100,hot=[];
   if(E!=='off')for(const n of st.npcs)for(const t of s.stats)if(t.bad&&clamp(n.vals?.[t.id]??0)>=lim)hot.push(`・${n.name}的${t.name}已達 ${clamp(n.vals[t.id])}：這一段必須讓他採取決定性的行動對付${ME}（揭發、背叛、追殺等），除非${ME}這一段的行動足以化解。`);
   sec('迫在眉睫',hot.join('\n'));
@@ -711,12 +787,12 @@ function buildSystem(s){
   if(s.opts.extra.trim())sec('讀者的額外要求',s.opts.extra);
   const askName=third&&!nm;
   sec('狀態更新（必做）',`每段故事寫完後，另起一行輸出 <state>JSON</state>，讀者看不到這段。格式：
-<state>{${askName?'"player_name":"",':''}"time":"","location":"","identity":"","reputation":"","goal":"","items_add":[],"items_remove":[],"events":[],"npcs":[{"name":"","role":"","desc":"","delta":{${s.stats.map(t=>`"${t.name}":0`).join(',')}},"relation":"","impression":""}]${s.opts.choices?',"choices":["","",""]':''}${E!=='off'?',"ending":null':''}}</state>
+<state>{${askName?'"player_name":"",':''}"time":"","location":"","identity":"","reputation":"","goal":"","items_add":[],"items_remove":[],"events":[],${st.player.length?'"player":{"屬性名":"+10 或新值"},':''}"npcs":[{"name":"","role":"","desc":"","attrs":{},"delta":{${s.stats.map(t=>`"${t.name}":0`).join(',')}},"relation":"","impression":""}]${s.opts.choices?',"choices":["","",""]':''}${E!=='off'?',"ending":null':''}}</state>
 規則：
 ・只寫這一段有改變的欄位，沒變的省略。${askName?'\n・player_name：你替主角取的名字（只在第一次取名時填）。':''}
 ・identity、reputation、goal、items 都是主角的。
 ・npcs 只列這段有互動、或新登場的人物。delta 是各項數值這次的變化量，一般是 -3 到 +3，重大事件可到 -10 或 +10，沒變的項目省略；冷淡的人好感上升要更慢。relation 是更新後的關係，2 到 6 個字；impression 是對方心裡對主角的想法，一句話。新人物要填 role 和 desc。
-・events 只記會影響後續劇情的重要事件，每件一句話。
+・events 只記會影響後續劇情的重要事件，每件一句話。${st.player.length?'\n・player 是主角屬性的變化：數字類寫成 "+N" 或 "-N"（例如 "修為":"+120"、"靈石":"-3"），文字類（境界、等級）直接寫新值。修煉、戰鬥、交易、受傷都要合理反映，沒有變化就不要寫；境界突破要等修為累積夠。故事正文不要列出數值。':''}\n・npcs 的 attrs 寫人物的客觀資料，例如境界、等級、戰力、功法，只寫有變化或新得知的。
 ・items_remove 要寫出物品原本的名稱。${E!=='off'?'\n・只有在這一段故事結束時才填 ending：{"type":"death 或 bad 或 good 或 normal","title":"結局名稱，4 到 10 字","summary":"一句話說明結局"}。結局段落要寫成完整的收尾場景，不給 choices。平常省略 ending。':''}${s.opts.choices?`\n・choices 給讀者三個主角接下來可以採取的行動，用不加主詞的簡短動詞片語寫，每個 20 字以內，方向各不相同。`:''}`);
   return P.join('\n\n');
 }
@@ -757,6 +833,7 @@ function applyState(s,st){
   if(!st||typeof st!=='object')return C;
   const set=(k,label)=>{const v=str(st[k]);if(v&&v!==t[k]){t[k]=v;if(label)C.push({t:label+v})}};
   const pn=str(st.player_name).slice(0,12);if(pn&&!s.user.name.trim()){s.user.name=pn;C.push({t:'主角名字：'+pn})}
+  if(st.player&&typeof st.player==='object'&&!Array.isArray(st.player)){for(const [k,v] of Object.entries(st.player)){if(v==null||v==='')continue;const r=setAttr(t.player,k,v);if(r)C.push(r.delta?{t:`${r.k} ${r.delta}`,k:r.delta.startsWith('-')?'down':'up'}:{t:`${r.k}：${r.v}`})}}
   set('time');set('location','前往：');set('identity','身分：');set('reputation','名聲：');
   const g=str(st.goal);if(g&&g!==t.goal){t.goal=g;C.push({t:'新目標'})}
   for(const x of (Array.isArray(st.items_remove)?st.items_remove:[])){const v=str(x);const i=t.items.findIndex(y=>y===v||y.includes(v)||v.includes(y));if(v&&i>-1){C.push({t:'失去：'+t.items[i],k:'down'});t.items.splice(i,1)}}
@@ -769,13 +846,14 @@ function applyState(s,st){
     if(x.affection!=null&&s.stats[0]&&dl[s.stats[0].name]==null)dl[s.stats[0].name]=x.affection;
     const dv=t2=>Math.max(-10,Math.min(10,Math.round(Number(dl[t2.name])||0)));
     let n=t.npcs.find(y=>y.name===name);
-    if(!n){n={name,role:str(x.role).slice(0,30),desc:str(x.desc).slice(0,200),relation:str(x.relation).slice(0,12)||'初識',impression:str(x.impression).slice(0,80),vals:{}};ensureVals(s,n);for(const t2 of s.stats)n.vals[t2.id]=clamp(n.vals[t2.id]+dv(t2));t.npcs.push(n);C.push({t:'新人物：'+name});continue}
+    if(!n){n={name,attrs:(x.attrs&&typeof x.attrs==='object')?Object.fromEntries(Object.entries(x.attrs).map(([k,v])=>[k,String(v).slice(0,30)])):{},role:str(x.role).slice(0,30),desc:str(x.desc).slice(0,200),relation:str(x.relation).slice(0,12)||'初識',impression:str(x.impression).slice(0,80),vals:{}};ensureVals(s,n);for(const t2 of s.stats)n.vals[t2.id]=clamp(n.vals[t2.id]+dv(t2));t.npcs.push(n);C.push({t:'新人物：'+name});continue}
     ensureVals(s,n);
     for(const t2 of s.stats){const d=dv(t2);if(!d)continue;n.vals[t2.id]=clamp(n.vals[t2.id]+d);const good=t2.bad?d<0:d>0;C.push({t:`${name} ${t2.name} ${d>0?'+':''}${d}`,k:good?'up':'down'})}
     const r=str(x.relation).slice(0,12);if(r&&r!==n.relation){n.relation=r;C.push({t:`${name}：${r}`})}
     const im=str(x.impression).slice(0,80);if(im)n.impression=im;
     if(!n.role&&str(x.role))n.role=str(x.role).slice(0,30);
     if(!n.desc&&str(x.desc))n.desc=str(x.desc).slice(0,200);
+    if(x.attrs&&typeof x.attrs==='object'){n.attrs=n.attrs||{};for(const [k,v] of Object.entries(x.attrs)){const vv=String(v??'').trim().slice(0,30);if(k&&vv&&n.attrs[k]!==vv){n.attrs[k]=vv;if(/境界|等級|品階/.test(k))C.push({t:`${name}：${k} ${vv}`})}}}
   }
   return C;
 }
@@ -831,6 +909,7 @@ async function fixCore(s,m){
     const st=splitState(raw).st||looseJSON((raw.match(/\{[\s\S]*\}/)||[''])[0]);
     if(!st)throw new Error('還是沒有拿到格式正確的狀態更新，可以再按一次，或換一個模型試試。');
     m.changes=(m.changes||[]).concat(applyState(s,st));
+    m.card={player:clone(s.state.player),people:(Array.isArray(st.npcs)?st.npcs:[]).map(x=>str(x?.name)).filter(Boolean)};
     if(!m.choices?.length&&Array.isArray(st.choices))m.choices=st.choices.map(str).filter(Boolean).slice(0,3);
     const ending=normEnding(st.ending,s);if(ending){m.ending=ending;m.choices=[];recordEnding(s,ending)}
     m.noState=false;save();return m.changes.length;
@@ -853,7 +932,7 @@ async function reply(){
     const changes=applyState(s,st);
     const ending=normEnding(st?.ending,s);
     const cut=TRUNC.includes(lastFinish);
-    const turn={id:uid(),role:'story',text,t:Date.now(),choices:!ending&&Array.isArray(st?.choices)?st.choices.map(str).filter(Boolean).slice(0,3):[],changes,before,ending,noState:!st,cut};
+    const turn={id:uid(),role:'story',text,t:Date.now(),choices:!ending&&Array.isArray(st?.choices)?st.choices.map(str).filter(Boolean).slice(0,3):[],changes,before,ending,noState:!st,cut,card:{player:clone(s.state.player),people:(Array.isArray(st?.npcs)?st.npcs:[]).map(x=>str(x?.name)).filter(Boolean)}};
     s.turns.push(turn);save();
     if(!st&&s.opts.autoFix){renderPage();try{await fixCore(s,turn)}catch(e){}}
     if(turn.ending&&!ending)toast(`${END_LABEL[turn.ending.type]}：${turn.ending.title}`);
@@ -950,6 +1029,7 @@ function renderNPCs(){
     <input class="rl" type="text" data-f="role" value="${esc(n.role||'')}" placeholder="身分" aria-label="身分">
     ${n.lead?'<span class="lead-tag">主角</span>':`<button type="button" class="ib" data-del aria-label="刪除 ${esc(n.name)}"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`}
     <div class="vals">${cur().stats.map(t=>`<label>${esc(t.name)}<input type="number" data-s="${esc(t.id)}" value="${clamp(n.vals?.[t.id]??t.start)}" min="0" max="100"></label>`).join('')}</div>
+    <input class="wide" type="text" data-f="attrs" value="${esc(Object.entries(n.attrs||{}).map(([k,v])=>k+'：'+v).join('、'))}" placeholder="屬性，例如：境界：築基初期、戰力：800" aria-label="屬性">
     <input class="wide" type="text" data-f="relation" value="${esc(n.relation||'')}" placeholder="關係，例如：盟友、宿敵、暗戀你" aria-label="關係">
     <textarea class="wide" data-f="impression" placeholder="對你的印象" aria-label="對你的印象">${esc(n.impression||'')}</textarea>
     ${n.lead?'':`<textarea class="wide" data-f="desc" placeholder="設定：外貌、個性、目的" aria-label="人物設定">${esc(n.desc||'')}</textarea>`}
@@ -964,7 +1044,8 @@ function fillForm(){
   const s=cur();
   $$('[data-c]').forEach(el=>{const v=getPath(s,el.dataset.c);if(el.type==='checkbox')el.checked=!!v;else el.value=el.dataset.list?(v||[]).join('\n'):(v??'')});
   $('#avPrev').innerHTML=leadAv(s,'l');$('#avDel').hidden=!s.lead.avatar;
-  renderNPCs();renderStats();fillLook();$('#npcOut').textContent='';fillApi();
+  $('#st-player').value=s.state.player.map(p=>p.k+'：'+p.v).join('\n');
+  renderNPCs();renderStats();fillLook();$('#npcOut').textContent='';$('#playerOut').textContent='';$('#playerUndo').hidden=true;fillApi();
 }
 function showTab(t){$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('.pane').forEach(p=>p.classList.toggle('on',p.dataset.p===t));$('.sbody').scrollTop=0}
 function openSheet(t){closeDrawers();closePop();fillForm();showTab(t);$('#sheet').classList.add('open');$('#sheet').setAttribute('aria-hidden','false');$('#scrim').classList.add('open')}
@@ -978,10 +1059,60 @@ function openPicker(){
   $$('input[name=pkg]').forEach(r=>r.checked=r.value===S.prefs.gender);
   $$('input[name=pkr]').forEach(r=>r.checked=r.value===S.prefs.romance);
   $$('input[name=pke]').forEach(r=>r.checked=r.value===S.prefs.endings);
-  $('#pkName').value=S.prefs.name||'';
   $('#picker').hidden=false;$('#pkGrid .tpl').focus();
 }
 function closePicker(){$('#picker').hidden=true}
+let CRT=null,CRS={};
+function crFields(t){
+  const c=t.d.creation||{secs:[]};
+  return [{title:'【一】基礎人物資料',fields:[{key:'name',label:'姓名',type:'text',ph:`留空會用「${DEF_NAME[S.prefs.gender]||'阿遙'}」`},{key:'age',label:'年齡',type:'text',ph:'成年人，例如：20'},{key:'look',label:'外貌描述',type:'area',ph:'身形、容貌、氣質、服飾特徵（選填）'},{key:'id',label:'初始身分',type:'text',ph:c.idph||''},{key:'bg',label:'背景',type:'area',val:c.bg||''}]},...(c.secs||[])];
+}
+function openCreator(t){
+  CRT=t;CRS={};const g=S.prefs.gender;
+  $('#crTitle').textContent=`角色創建・${t.d.world.name}`;
+  $('#crSub').textContent=`主要角色：${t.d.lead.name}，${t.d.lead.tagline}。都可以留空用預設，之後也能在設定裡修改。`;
+  $('#crErr').textContent='';$('#crOpen').checked=true;
+  $('#crBody').innerHTML=crFields(t).map(sec=>`<section class="cr-sec"><h4>${esc(sec.title)}</h4>${sec.fields.map(f=>{
+    if(f.type==='choice'){const di=typeof f.def==='object'?(f.def[g]??0):(f.def??0);CRS[f.key]=di;
+      return `<p class="flabel">${esc(f.label)}</p><div class="opts" data-k="${f.key}">${f.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="${i===di}"><b>${esc(o[0])}</b>${o[1]?`<small>${esc(o[1])}</small>`:''}</button>`).join('')}</div>`}
+    const id='cr-'+f.key;
+    return f.type==='area'?`<label class="f">${esc(f.label)}<textarea id="${id}" placeholder="${esc(f.ph||'')}">${esc(f.val||'')}</textarea></label>`:`<label class="f">${esc(f.label)}<input type="text" id="${id}" maxlength="${f.key==='name'?12:60}" placeholder="${esc(f.ph||'')}" value="${esc(f.key==='name'?(S.prefs.name||''):(f.val||''))}"></label>`;
+  }).join('')}</section>`).join('');
+  const sel=crFields(t).flatMap(x=>x.fields).find(f=>f.setsId);if(sel&&sel.opts[CRS[sel.key]]?.[3]?.noOpen)$('#crOpen').checked=false;
+  $('#creator').hidden=false;$('#crBody').scrollTop=0;$('#creator .pk-card').scrollTop=0;
+}
+function closeCreator(){$('#creator').hidden=true}
+function startFromCreator(){
+  const t=CRT;if(!t)return;
+  const v=k=>($('#cr-'+k)?.value||'').trim();
+  const age=v('age'),an=parseInt(age.replace(/[^\d]/g,''));
+  if(age&&!isNaN(an)&&an<18){$('#crErr').textContent='主角需要是成年人（18 歲以上），請修改年齡。';$('#cr-age').focus();return}
+  const d=clone(t.d),g=S.prefs.gender,name=v('name');
+  const pl=[];for(const [k,val] of (d.pattrs||[]))setAttr(pl,k,String(val));
+  const lines=[`年齡：${age||'成年'}`];if(v('look'))lines.push('外貌：'+v('look'));
+  let idFromChoice='',variant=g==='female'?'female':'',fresh='';
+  for(const sec of crFields(t))for(const f of sec.fields){
+    if(f.type==='choice'){const o=f.opts[CRS[f.key]??0];if(!o)continue;lines.push(`${f.label}：${o[0]}${o[1]?`（${o[1]}）`:''}`);for(const [k,x] of Object.entries(o[2]||{}))setAttr(pl,k,x);
+      if(f.setsId){idFromChoice=o[0];variant=o[3]?.variant||''}if(o[3]?.noOpen)fresh=fresh||o[0]}
+    else if(!['name','age','look','id','bg'].includes(f.key)){const x=v(f.key);if(x){lines.push(`${f.label}：${x}`);if(f.attr)setAttr(pl,f.attr,x)}}
+  }
+  if(v('bg'))lines.push('背景：'+v('bg'));
+  d.state=Object.assign({},d.state,{player:pl});
+  S.prefs.name=name;save();
+  const s=fromTplData(d,g,S.prefs.romance,S.prefs.endings,name,variant);
+  s.user.persona=lines.join('\n');
+  const ident=v('id')||fresh;
+  if(ident){s.initState.identity=ident;s.state.identity=ident}
+  const useOpen=$('#crOpen').checked;
+  if(!useOpen){s.opening='';s.openingChoices=[];s.turns=[]}
+  closeCreator();addStory(s);
+  toast(useOpen?`進入「${t.d.world.name}」`:'按「開始故事」，AI 會依你的設定寫開場');
+}
+$('#crBody').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const box=b.closest('.opts');CRS[box.dataset.k]=+b.dataset.i;box.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const f=crFields(CRT).flatMap(x=>x.fields).find(x=>x.key===box.dataset.k);const o=f?.opts[+b.dataset.i];if(o?.[3]?.noOpen)$('#crOpen').checked=false;else if(f?.setsId||f?.opts.some(x=>x[3]?.noOpen))$('#crOpen').checked=!crFields(CRT).flatMap(x=>x.fields).some(ff=>ff.type==='choice'&&ff.opts[CRS[ff.key]??0]?.[3]?.noOpen)});
+$('#crGo').onclick=startFromCreator;
+$('#crClose').onclick=closeCreator;
+$('#creator').addEventListener('click',e=>{if(e.target.id==='creator')closeCreator()});
 
 /* events */
 $('#list').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;S.cur=b.dataset.id;editing=null;save();renderAll();closeDrawers()});
@@ -996,7 +1127,7 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 $('#ledger').addEventListener('click',e=>{if(e.target.closest('[data-l=edit]'))openSheet('state')});
 $('#moreBtn').onclick=e=>{e.stopPropagation();$('#pop').classList.toggle('open')};
 document.addEventListener('click',e=>{if(!e.target.closest('#pop'))closePop()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePop();closePicker();closeSheet();closeDrawers()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePop();closePicker();closeCreator();closeSheet();closeDrawers()}});
 $('#pop').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const m=b.dataset.m,s=cur();
   if(m==='delete'){e.stopPropagation();arm(b,`再按一次，永久刪除「${titleOf(s)}」`,()=>{
@@ -1049,9 +1180,11 @@ $('#npcList').addEventListener('input',e=>{
   const f=e.target.dataset.f,sid=e.target.dataset.s,box=e.target.closest('.npc');if((!f&&!sid)||!box)return;
   const s=cur(),n=s.state.npcs[+box.dataset.i];if(!n||(n.lead&&f==='name'))return;
   if(sid){ensureVals(s,n);n.vals[sid]=clamp(parseInt(e.target.value)||0)}
+  else if(f==='attrs'){n.attrs={};for(const part of e.target.value.split(/[、，,\n]/)){const m=part.match(/^\s*([^：:]+)[：:]\s*(.+?)\s*$/);if(m)n.attrs[m[1].trim()]=m[2]}}
   else n[f]=f==='name'?e.target.value.trim():e.target.value;
   save();renderLedger();
 });
+$('#st-player').addEventListener('input',e=>{const s=cur();s.state.player=e.target.value.split('\n').map(l=>l.match(/^\s*([^：:]+)[：:]\s*(.*?)\s*$/)).filter(Boolean).map(m=>({k:m[1].trim().slice(0,10),v:m[2].slice(0,30)})).slice(0,16);save();renderLedger()});
 $('#statList').addEventListener('input',e=>{
   const k=e.target.dataset.k,box=e.target.closest('.stat');if(!k||!box)return;
   const s=cur(),t=s.stats[+box.dataset.i];if(!t)return;
@@ -1062,6 +1195,25 @@ $('#statList').addEventListener('click',e=>{const b=e.target.closest('[data-del]
 $('#statAdd').onclick=()=>{const s=cur();if(s.stats.length>=5)return;s.stats.push({id:'s'+uid(),name:'新數值',desc:'',start:30,bad:false});for(const st of [s.state,s.initState])for(const n of st.npcs)ensureVals(s,n);save();renderStats();renderNPCs();renderLedger();const i=$('#statList .stat:last-child .nm');i.focus();i.select()};
 $('#npcList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;cur().state.npcs.splice(+b.closest('.npc').dataset.i,1);save();renderNPCs();renderLedger()});
 $('#npcAdd').onclick=()=>{const s=cur();const nn={name:'新人物',role:'',desc:'',relation:'尚未見面',impression:''};ensureVals(s,nn);s.state.npcs.push(nn);save();renderNPCs();renderLedger();const i=$('#npcList .npc:last-child .nm');i.focus();i.select()};
+let playerPrev=null;
+$('#playerGen').onclick=async e=>{
+  const btn=e.currentTarget,o=$('#playerOut'),s=cur();if(btn.disabled)return;
+  btn.disabled=true;$('#playerUndo').hidden=true;o.className='test';o.textContent='正在依世界觀設計屬性…';
+  const w=s.world;
+  const ask=`根據下面的世界觀和主角設定，為主角設計 5 到 8 項適合這個世界的屬性，用來在故事中追蹤成長、資源和狀態。\n・數字屬性給合理的初始值；會消耗、會回復的用「目前/上限」，例如「80/100」\n・文字屬性（等級、職位、能力名稱）直接寫內容\n・名稱最多 6 個字，值最多 12 個字\n・不要和好感、信任這類對人物的數值重複，不要任何性相關的屬性\n只輸出一行 JSON 物件，例如：{"等級":"見習","體力":"100/100","金錢":200}\n\n世界：${[w.name,w.setting,w.rules,w.extra].filter(Boolean).join('\n')||'現代都市'}\n主角：${[s.user.name,s.state.identity,s.user.persona].filter(Boolean).join('\n')||'未設定'}`;
+  try{
+    const raw=await callAPI('你是故事設定助手，只輸出 JSON，不要加任何說明。',[{role:'user',content:ask}],{maxTokens:600});
+    const j=looseJSON((raw.match(/\{[\s\S]*\}/)||[''])[0]);
+    const pl=[];if(j&&typeof j==='object')for(const [k,v] of Object.entries(j)){const vv=String(v??'').trim();if(k.trim()&&vv&&pl.length<12)pl.push({k:k.trim().slice(0,10),v:vv.slice(0,30)})}
+    if(pl.length<2)throw new Error('格式不對');
+    playerPrev=clone(s.state.player);s.state.player=pl;
+    if(!s.initState.player?.length||s.turns.length<=1)s.initState.player=clone(pl);
+    save();$('#st-player').value=pl.map(p=>p.k+'：'+p.v).join('\n');renderLedger();renderPage();
+    o.className='test ok';o.textContent=`產生了 ${pl.length} 項屬性，可以直接在上面修改`;$('#playerUndo').hidden=!playerPrev.length;
+  }catch(err){o.className='test bad';o.textContent=/連線|API|Key|模型|端點/.test(err.message)?err.message:'這次產生失敗，再按一次試試看。'}
+  finally{btn.disabled=false}
+};
+$('#playerUndo').onclick=()=>{const s=cur();if(!playerPrev)return;s.state.player=playerPrev;playerPrev=null;save();$('#st-player').value=s.state.player.map(p=>p.k+'：'+p.v).join('\n');renderLedger();$('#playerUndo').hidden=true;$('#playerOut').className='test';$('#playerOut').textContent='已換回原本的屬性'};
 $('#npcGen').onclick=async e=>{
   const btn=e.currentTarget,o=$('#npcOut'),s=cur();if(btn.disabled)return;
   btn.disabled=true;o.className='test';o.textContent='正在想像新人物…';
@@ -1099,8 +1251,8 @@ $('#avFile').addEventListener('change',e=>{
 $('#avDel').onclick=()=>{cur().lead.avatar='';save();fillForm();renderAll()};
 $('#pkGrid').addEventListener('click',e=>{
   const b=e.target.closest('.tpl');if(!b)return;closePicker();
-  if(b.dataset.k==='blank'){const s=norm(blankStory());S.prefs.name=$('#pkName').value.trim();s.user.gender=S.prefs.gender;s.user.romance=S.prefs.romance;s.opts.endings=S.prefs.endings;s.user.name=S.prefs.name;addStory(s);openSheet('world');toast('先寫下世界和你的身分，再按「開始故事」')}
-  else{const t=TPL[+b.dataset.k];S.prefs.name=$('#pkName').value.trim();save();addStory(fromTplData(t.d,S.prefs.gender,S.prefs.romance,S.prefs.endings,S.prefs.name));toast(`進入「${t.d.world.name}」`)}
+  if(b.dataset.k==='blank'){const s=norm(blankStory());s.user.gender=S.prefs.gender;s.user.romance=S.prefs.romance;s.opts.endings=S.prefs.endings;s.user.name=S.prefs.name;addStory(s);openSheet('world');toast('先寫下世界和你的身分，再按「開始故事」')}
+  else openCreator(TPL[+b.dataset.k]);
 });
 $('#pkGender').addEventListener('change',e=>{S.prefs.gender=e.target.value;save()});
 $('#pkRom').addEventListener('change',e=>{S.prefs.romance=e.target.value;save()});
