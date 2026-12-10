@@ -267,7 +267,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
         <span><b>模型連線</b><small id="apiSum"></small></span>
       </button>
-      <p class="ver">戀語 版本 1.6（12/9）</p>
+      <p class="ver">戀語 版本 1.7（12/10）</p>
     </div>
   </aside>
 
@@ -385,6 +385,10 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 
     <div class="pane" data-p="rules">
       <label class="f">重要記憶<textarea id="r-mem" data-c="memory" style="min-height:120px" placeholder="例如：我答應過師姐不把那件事說出去。"></textarea><small>每一段故事 AI 都會讀到，不會因為故事變長而忘記。</small></label>
+      <div class="two">
+        <label class="f">敘事視角<select id="r-pov" data-c="opts.pov"><option value="third">第三人稱（用主角名字）</option><option value="second">第二人稱（你）</option></select></label>
+        <label class="f">文風<select id="r-sty" data-c="opts.style"><option value="blend">含蓄留白＋白描懸疑</option><option value="elegant">古風耽美，細膩含蓄</option><option value="terse">懸疑白描，短句緊湊</option><option value="">不指定</option></select></label>
+      </div>
       <label class="f">每段長度<select id="r-len" data-c="opts.length"><option value="short">短，節奏快</option><option value="mid">適中</option><option value="long">長，描寫細膩</option></select></label>
       <label class="chk"><input type="checkbox" id="r-fix" data-c="opts.autoFix"><span>沒收到數值時自動補算<small>有些模型常忘記附上數值變化，開啟後會自動再問一次（每段可能多用一次額度）</small></span></label>
       <label class="chk"><input type="checkbox" id="r-ch" data-c="opts.choices"><span>每段提供行動選項<small>每段故事後給三個可以點的選項，也可以照樣自由輸入</small></span></label>
@@ -418,6 +422,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
     <div class="pk-opts">
       <div><b>你在故事裡是</b><span class="pill" id="pkGender"><label><input type="radio" name="pkg" value="male">男生</label><label><input type="radio" name="pkg" value="female">女生</label><label><input type="radio" name="pkg" value="">不指定</label></span></div>
       <div><b>戀愛向</b><span class="pill" id="pkRom"><label><input type="radio" name="pkr" value="BL">BL</label><label><input type="radio" name="pkr" value="BG">BG</label><label><input type="radio" name="pkr" value="GL">GL</label><label><input type="radio" name="pkr" value="">不限</label></span></div>
+      <div><b>主角名字</b><input type="text" id="pkName" maxlength="12" placeholder="留空會用預設名字" style="border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 14px;font-size:16px;min-height:40px;width:12em"></div>
       <div><b>死亡與結局</b><span class="pill" id="pkEnd"><label><input type="radio" name="pke" value="off">關閉</label><label><input type="radio" name="pke" value="normal">一般</label><label><input type="radio" name="pke" value="hard">殘酷</label></span></div>
     </div>
     <div class="pk-grid" id="pkGrid"></div>
@@ -533,7 +538,7 @@ const SID=['aff','trust','sus','s4','s5'];
 function ensureVals(s,n){if(!n.vals||typeof n.vals!=='object')n.vals={};if(n.affection!=null){if(n.vals.aff==null)n.vals.aff=Number(n.affection)||50;delete n.affection}for(const t of s.stats)if(typeof n.vals[t.id]!=='number')n.vals[t.id]=t.start}
 function byName(s,o){const r={};for(const k in (o||{})){const t=s.stats.find(x=>x.name===k);if(t)r[t.id]=clamp(Number(o[k])||0)}return r}
 const blankState=()=>({time:'',location:'',identity:'',reputation:'',items:[],goal:'',events:[],npcs:[]});
-const blankStory=()=>({id:uid(),title:'',lead:{name:'新角色',tagline:'',avatar:'',callUser:'',appearance:'',personality:'',style:'',background:'',relation:''},world:{name:'',setting:'',rules:'',extra:''},user:{name:'',persona:'',gender:'',romance:''},opening:'',openingChoices:[],memory:'',opts:{length:'mid',choices:true,npc:true,npcFreq:'mid',extra:'',endings:'normal',autoFix:true},stats:DEF_STATS(),endings:[],initState:blankState(),state:blankState(),turns:[],sample:false});
+const blankStory=()=>({id:uid(),title:'',lead:{name:'新角色',tagline:'',avatar:'',callUser:'',appearance:'',personality:'',style:'',background:'',relation:''},world:{name:'',setting:'',rules:'',extra:''},user:{name:'',persona:'',gender:'',romance:''},opening:'',openingChoices:[],memory:'',opts:{length:'mid',choices:true,npc:true,npcFreq:'mid',extra:'',endings:'normal',autoFix:true,pov:'third',style:'blend'},stats:DEF_STATS(),endings:[],initState:blankState(),state:blankState(),turns:[],sample:false});
 function norm(s){
   const b=blankStory();
   const o=Object.assign(b,s,{lead:Object.assign(b.lead,s.lead||{}),world:Object.assign(b.world,s.world||{}),user:Object.assign(b.user,s.user||{}),opts:Object.assign(b.opts,s.opts||{}),initState:Object.assign(blankState(),s.initState||{}),state:Object.assign(blankState(),s.state||{}),turns:Array.isArray(s.turns)?s.turns.filter(t=>t&&typeof t.text==='string'):[],id:s.id||uid()});
@@ -552,7 +557,12 @@ function syncLead(s){
   }
 }
 function deepMerge(a,b){for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object')deepMerge(a[k],b[k]);else a[k]=b[k]}return a}
-function fromTplData(d,gender='',romance='',endings='normal'){
+const DEF_NAME={male:'溫言',female:'蘇晚',other:'阿遙','':'阿遙'};
+function toThird(t,name,gender){
+  const pr={male:'他',female:'她'}[gender];
+  return t.split(/\n/).map(par=>{let n=0;return par.split(/(「[^」]*」)/).map(seg=>seg.startsWith('「')?seg:seg.replace(/你/g,()=>(n++===0||!pr)?name:pr)).join('')}).join('\n');
+}
+function fromTplData(d,gender='',romance='',endings='normal',name=''){
   d=clone(d);if(gender==='female'&&d.female)deepMerge(d,d.female);delete d.female;
   const s=blankStory();s.opts.endings=endings||'normal';
   if(d.stats)s.stats=d.stats.map((x,i)=>({id:SID[i],name:x[0],desc:x[1],bad:x[2],start:x[3]}));
@@ -560,7 +570,8 @@ function fromTplData(d,gender='',romance='',endings='normal'){
   Object.assign(s.lead,d.lead);Object.assign(s.world,d.world);Object.assign(s.user,d.user);
   s.title=d.world.name;s.opening=d.opening;s.openingChoices=d.choices||[];
   s.initState=Object.assign(blankState(),clone(d.state),{npcs:[mk(Object.assign({name:d.lead.name,role:d.lead.tagline,lead:true},d.leadState),d.leadState.affection),...d.npcs.map(n=>mk(n,n.affection))]});
-  s.user.gender=gender;s.user.romance=romance;
+  s.user.gender=gender;s.user.romance=romance;s.user.name=name.trim()||DEF_NAME[gender]||'阿遙';
+  if(s.opts.pov!=='second')s.opening=toThird(s.opening,s.user.name,gender);
   restart(s);return s;
 }
 function restart(s){
@@ -653,36 +664,60 @@ function renderPage(){
 function renderAll(){renderList();renderTop();renderLedger();renderPage()}
 
 function buildSystem(s){
-  const u=s.user.name.trim()||'讀者',L=s.lead,st=s.state;
-  const P=[`你是一部互動式小說的敘事者。讀者${s.user.name.trim()?`「${u}」`:''}在故事裡扮演「你」，透過行動與對話推動劇情。世界與每個人物都要對讀者的選擇做出合理、前後一致的反應，局勢會因此改變。`];
+  const L=s.lead,st=s.state,third=s.opts.pov!=='second',nm=s.user.name.trim();
+  const ME=third?(nm||'主角'):'你';
+  const P=[`你是一部互動式小說的敘事者。讀者扮演故事的主角${third&&nm?`「${nm}」`:''}，透過行動與對話推動劇情。世界與每個人物都要對主角的選擇做出合理、前後一致的反應，局勢會因此改變。`];
   const sec=(t,v)=>{v=(v||'').trim();if(v)P.push(`【${t}】\n${v}`)};
   const len={short:'每段約 150 到 250 字，節奏明快。',mid:'每段約 300 到 500 字。',long:'每段約 500 到 800 字，描寫細膩。'}[s.opts.length]||'';
-  sec('寫作方式',['・使用繁體中文，以第二人稱「你」敘述，小說筆法，對白用「」。','・'+len,'・讀者寫的行動與台詞就是「你」做的事，請描寫它帶來的結果與其他人的反應。不要替讀者決定新的行動、想法、感受或台詞。','・每段結尾停在需要讀者做決定的時刻。','・讓世界持續運轉：人物有自己的目的，會主動行動，事件會在背景發展。','・含蓄地寫，讓讀者自己體會：人物的心思透過動作、神情和話中有話表現，不要讓人物把自己的意圖、試探或故事主題直接說出口，旁白也不要解釋一句話「其實是在問什麼」「真正的意思是什麼」。','・對白要像真人說話：自然、口語、符合身分與時代，會有閒聊、迴避和言不由衷，不要每句都意味深長。','・不要反覆使用同一個意象、關鍵詞或句型（例如一直強調「被記住」「看穿」「試探」），每段換新的細節。','・人物的態度變化寫在行為上，不要用台詞或旁白宣告數值或關係的改變。'].join('\n'));
+  const pron={male:'他',female:'她'}[s.user.gender]||'';
+  const STY={
+    elegant:'・文風：古風耽美。語言典雅但不堆砌，以白話為主，偶爾用一點文言增加韻味；情感含蓄克制，靠細節與留白傳情，例如一個眼神、一句玩笑底下的認真；輕鬆詼諧的日常和沉重的過往交錯；人物會鬥嘴、打趣，對白靈動有個性；意象清淡（燈火、雨、花、風），點到為止，不煽情、不直白告白。',
+    terse:'・文風：懸疑白描。短句、白描，少形容詞和比喻；節奏緊湊，用具體的器物、聲音、氣味和動作推進；懸念與伏筆埋在細節裡；人物話少，帶一點冷幽默；情感藏在行動裡，不寫大段內心獨白。',
+    blend:'・文風：敘事用白描短句，節奏俐落，用具體細節推進，少用華麗形容詞；情感含蓄留白，靠動作、眼神和話外之音傳達；對白自然、有個性，偶爾帶冷幽默或打趣；氣氛可以輕鬆也可以凝重，但不煽情、不直白告白。可以參考《天官賜福》的含蓄深情與《盜墓筆記》的白描懸疑，但不要使用它們的人物、情節或原句。'
+  }[s.opts.style]||'';
+  sec('寫作方式',[
+    third?`・使用繁體中文，以第三人稱敘述，小說筆法，對白用「」。主角${nm?`叫「${nm}」，敘述時用名字或「${pron||'他／她'}」稱呼主角`:`還沒有名字：請在故事裡替主角取一個符合世界觀的名字，之後一直沿用，並在狀態更新填入 player_name`}。旁白不可以用「你」稱呼主角，只有人物對白裡可以。`:'・使用繁體中文，以第二人稱「你」敘述主角，小說筆法，對白用「」。',
+    '・'+len,
+    `・讀者輸入的內容不論寫成「我」或「你」，都是${ME}做的事、說的話。描寫它帶來的結果和其他人的反應，不要替${ME}決定新的行動、想法、感受或台詞。`,
+    '・每段結尾停在需要讀者做決定的時刻。',
+    '・世界會自己運轉：事件在背景發展，配角有自己的事要忙，不是每個人都圍著主角轉。',
+    STY,
+    '・含蓄地寫：人物的心思透過動作、神情和話中有話表現，不要讓人物說出自己的意圖、在試探什麼，旁白也不要解釋一句話「其實是在問什麼」「真正的意思是什麼」。',
+    '・對白要像真人說話：自然、口語、符合身分與時代，會閒聊、迴避、言不由衷，不要每句都意味深長。',
+    '・不要反覆使用同一個意象、關鍵詞或句型，每段換新的細節。',
+    '・禁用說法：故事裡不要出現「被記住」「記住你」「記得你」「讓人記住」「記住了」「值得留意」「看穿」「試探」這類字眼，人物也不會討論誰記得誰、對誰印象如何。'
+  ].filter(Boolean).join('\n'));
   const w=s.world;
   sec('世界觀',[w.name&&'名稱：'+w.name,w.setting&&'舞台：'+w.setting,w.rules&&'規則：\n'+w.rules,w.extra&&'其他：'+w.extra].filter(Boolean).join('\n'));
-  sec(`主要角色：${L.name}`,[L.tagline&&'身分：'+L.tagline,L.appearance&&'外貌：'+L.appearance,L.personality&&'性格：'+L.personality,L.style&&'說話風格：'+L.style,L.background&&'背景與秘密：'+L.background,L.relation&&'和你的關係：'+L.relation,L.callUser&&'稱呼你為：'+L.callUser,`${L.name}是故事的核心人物與主要戀愛對象，但讀者也可以和其他人物發展任何關係，不要強行把劇情拉回${L.name}身上。`].filter(Boolean).join('\n'));
-  const G={male:'性別：男。敘述和其他人物提到「你」時，用符合男性的稱謂與代稱（依世界觀，例如公子、少爺、先生、兄弟）。',female:'性別：女。敘述和其他人物提到「你」時，用符合女性的稱謂與代稱（依世界觀，例如姑娘、小姐、女士）。',other:'性別：非二元。請避免使用性別化的稱謂與代稱。'}[s.user.gender]||'性別：未指定。不要預設「你」的性別，避免性別化的稱謂與代稱，除非讀者自己在故事中表明。';
+  sec(`主要角色：${L.name}`,[L.tagline&&'身分：'+L.tagline,L.appearance&&'外貌：'+L.appearance,L.personality&&'性格：'+L.personality,L.style&&'說話風格：'+L.style,L.background&&'背景與秘密：'+L.background,L.relation&&`和${ME}的關係：`+L.relation,L.callUser&&`稱呼${ME}為：`+L.callUser,`${L.name}是故事的核心人物與主要戀愛對象，但主角也可以和其他人物發展任何關係，不要強行把劇情拉回${L.name}身上。`].filter(Boolean).join('\n'));
+  const G={male:'性別：男。敘述和其他人物提到主角時，用符合男性的稱謂（依世界觀，例如公子、少爺、先生、兄弟）。',female:'性別：女。敘述和其他人物提到主角時，用符合女性的稱謂（依世界觀，例如姑娘、小姐、女士）。',other:'性別：非二元。避免使用性別化的稱謂與代稱。'}[s.user.gender]||'性別：未指定。不要預設主角的性別，避免性別化的稱謂與代稱，除非讀者自己在故事中表明。';
   const RO={BL:'讀者偏好 BL（男男）的戀愛發展。',BG:'讀者偏好 BG（男女）的戀愛發展。',GL:'讀者偏好 GL（女女）的戀愛發展。'}[s.user.romance]||'';
-  sec('讀者扮演的「你」',[s.user.name&&'名字：'+s.user.name,G,RO,s.user.persona].filter(Boolean).join('\n'));
-  sec('目前狀態',[st.time&&'時間：'+st.time,st.location&&'地點：'+st.location,st.identity&&'身分：'+st.identity,st.reputation&&'名聲：'+st.reputation,'隨身物品：'+(st.items.join('、')||'無'),st.goal&&'目前目標：'+st.goal].filter(Boolean).join('\n'));
+  sec('主角（讀者扮演）',[nm&&'名字：'+nm,G,RO,s.user.persona].filter(Boolean).join('\n'));
+  sec('目前狀態',[st.time&&'時間：'+st.time,st.location&&'地點：'+st.location,st.identity&&'主角身分：'+st.identity,st.reputation&&'主角名聲：'+st.reputation,'主角隨身物品：'+(st.items.join('、')||'無'),st.goal&&'主角目前目標：'+st.goal].filter(Boolean).join('\n'));
   sec('人物數值的意義（0 到 100）',s.stats.map(t=>`・${t.name}：${t.desc||''}${t.bad?'（越高越危險）':''}`).join('\n'));
-  sec('人物與他們對你的看法',st.npcs.map(n=>`・${n.name}${n.role?`（${n.role}）`:''}：${s.stats.map(t=>`${t.name} ${clamp(n.vals?.[t.id]??t.start)}`).join('、')}${n.relation?`；關係「${n.relation}」`:''}${n.impression?`；對你的印象：${n.impression}`:''}${n.desc?`。設定：${n.desc}`:''}`).join('\n'));
+  sec('人物狀態（內部筆記：只用來決定人物怎麼做，絕不可以讓人物或旁白提到這些數值、關係或印象）',st.npcs.map(n=>`・${n.name}${n.role?`（${n.role}）`:''}：${s.stats.map(t=>`${t.name} ${clamp(n.vals?.[t.id]??t.start)}`).join('、')}${n.relation?`；關係「${n.relation}」`:''}${n.impression?`；心裡的想法：${n.impression}`:''}${n.desc?`。設定：${n.desc}`:''}`).join('\n'));
   const E=s.opts.endings,lim=E==='hard'?80:100,hot=[];
-  if(E!=='off')for(const n of st.npcs)for(const t of s.stats)if(t.bad&&clamp(n.vals?.[t.id]??0)>=lim)hot.push(`・${n.name}的${t.name}已達 ${clamp(n.vals[t.id])}：這一段必須讓他採取決定性的行動對付你（揭發、背叛、追殺等），除非你這一段的行動足以化解。`);
+  if(E!=='off')for(const n of st.npcs)for(const t of s.stats)if(t.bad&&clamp(n.vals?.[t.id]??0)>=lim)hot.push(`・${n.name}的${t.name}已達 ${clamp(n.vals[t.id])}：這一段必須讓他採取決定性的行動對付${ME}（揭發、背叛、追殺等），除非${ME}這一段的行動足以化解。`);
   sec('迫在眉睫',hot.join('\n'));
   sec('已經發生的重要事件',st.events.slice(-12).map(e=>'・'+e).join('\n'));
-  sec('一定要記得的事',s.memory);
+  sec('重要設定',s.memory);
   const fq={low:'只在劇情真的需要時才安排新人物。',high:'可以經常安排新人物登場，讓世界熱鬧。'}[s.opts.npcFreq]||'適時安排新人物登場。';
-  sec('結局規則',{off:'・這個故事沒有失敗結局：不要讓「你」死亡，也不要讓故事結束。危險仍可以發生，但總會留一線生機。',normal:'・故事可能走向結局。當「你」的行動造成嚴重後果（身分暴露、觸怒有權勢的人、在危險中做出致命選擇），或有人的危險數值達到 100 時，可以讓故事進入壞結局，包含死亡。後果要合理、有伏筆：危險數值升高時，先在故事裡給出警訊。\n・當主要目標達成，或和某人的關係走到圓滿，也可以進入好結局。',hard:'・殘酷模式：世界不會對「你」手下留情，魯莽或錯誤的選擇可能直接導致死亡。危險數值達到 80 的人隨時可能動手。後果仍要合理，並在故事裡留下蛛絲馬跡。\n・當主要目標達成，或和某人的關係走到圓滿，也可以進入好結局。'}[E]||'');
-  sec('人物規則',[`・每個人物的態度要符合他的各項數值、關係與印象，過去的互動會影響他們對你的態度，但不要讓他們把這件事說出口。好感低的人冷淡，信任低的人防備，危險數值高的人會暗中行動。`,s.opts.npc?'・'+fq+'新人物要有名字、身分與個性。':'・不要安排新的具名人物登場。'].join('\n'));
+  sec('結局規則',{off:`・這個故事沒有失敗結局：不要讓${ME}死亡，也不要讓故事結束。危險仍可以發生，但總會留一線生機。`,normal:`・故事可能走向結局。當${ME}的行動造成嚴重後果（身分暴露、觸怒有權勢的人、在危險中做出致命選擇），或有人的危險數值達到 100 時，可以讓故事進入壞結局，包含死亡。後果要合理、有伏筆：危險升高時，先在故事裡給出警訊。\n・當主要目標達成，或和某人的關係走到圓滿，也可以進入好結局。`,hard:`・殘酷模式：世界不會對${ME}手下留情，魯莽或錯誤的選擇可能直接導致死亡。危險數值達到 80 的人隨時可能動手。後果仍要合理，並在故事裡留下蛛絲馬跡。\n・當主要目標達成，或和某人的關係走到圓滿，也可以進入好結局。`}[E]||'');
+  sec('人物規則',[
+    `・嚴格依照每個人物的性格設定行動，這比推進感情更重要。高冷、寡言、克制、城府深的人不會主動示好、不會主動找話題或追問、不會輕易流露情緒；就算好感提升，也只會透過極細微的變化表現（目光多停一瞬、語氣稍緩、順手的一個小舉動），而且常常嘴上更冷淡。只有本來就熱情的人才會主動。關係要慢慢推進。`,
+    `・人物的態度要符合他的數值與關係：好感低的人冷淡，信任低的人防備，危險數值高的人會暗中行動。態度變化寫在行為上，不要用台詞或旁白宣告。`,
+    s.opts.npc?'・'+fq+'新人物要有名字、身分與個性。':'・不要安排新的具名人物登場。'
+  ].join('\n'));
   if(s.opts.extra.trim())sec('讀者的額外要求',s.opts.extra);
+  const askName=third&&!nm;
   sec('狀態更新（必做）',`每段故事寫完後，另起一行輸出 <state>JSON</state>，讀者看不到這段。格式：
-<state>{"time":"","location":"","identity":"","reputation":"","goal":"","items_add":[],"items_remove":[],"events":[],"npcs":[{"name":"","role":"","desc":"","delta":{${s.stats.map(t=>`"${t.name}":0`).join(',')}},"relation":"","impression":""}]${s.opts.choices?',"choices":["","",""]':''}${E!=='off'?',"ending":null':''}}</state>
+<state>{${askName?'"player_name":"",':''}"time":"","location":"","identity":"","reputation":"","goal":"","items_add":[],"items_remove":[],"events":[],"npcs":[{"name":"","role":"","desc":"","delta":{${s.stats.map(t=>`"${t.name}":0`).join(',')}},"relation":"","impression":""}]${s.opts.choices?',"choices":["","",""]':''}${E!=='off'?',"ending":null':''}}</state>
 規則：
-・只寫這一段有改變的欄位，沒變的省略。
-・npcs 只列這段有互動、被提起而改變看法、或新登場的人物。delta 是各項數值這次的變化量，一般是 -3 到 +3，重大事件可到 -10 或 +10，沒變的項目省略。relation 是更新後的關係，2 到 6 個字；impression 是對方心裡對「你」的看法，一句話。新人物要填 role 和 desc。
+・只寫這一段有改變的欄位，沒變的省略。${askName?'\n・player_name：你替主角取的名字（只在第一次取名時填）。':''}
+・identity、reputation、goal、items 都是主角的。
+・npcs 只列這段有互動、或新登場的人物。delta 是各項數值這次的變化量，一般是 -3 到 +3，重大事件可到 -10 或 +10，沒變的項目省略；冷淡的人好感上升要更慢。relation 是更新後的關係，2 到 6 個字；impression 是對方心裡對主角的想法，一句話。新人物要填 role 和 desc。
 ・events 只記會影響後續劇情的重要事件，每件一句話。
-・items_remove 要寫出物品原本的名稱。${E!=='off'?'\n・只有在這一段故事結束時才填 ending：{"type":"death 或 bad 或 good 或 normal","title":"結局名稱，4 到 10 字","summary":"一句話說明結局"}。結局段落要寫成完整的收尾場景，不給 choices。平常省略 ending。':''}${s.opts.choices?'\n・choices 給讀者三個接下來可以採取的行動，每個 20 字以內，方向各不相同。':''}`);
+・items_remove 要寫出物品原本的名稱。${E!=='off'?'\n・只有在這一段故事結束時才填 ending：{"type":"death 或 bad 或 good 或 normal","title":"結局名稱，4 到 10 字","summary":"一句話說明結局"}。結局段落要寫成完整的收尾場景，不給 choices。平常省略 ending。':''}${s.opts.choices?`\n・choices 給讀者三個主角接下來可以採取的行動，用不加主詞的簡短動詞片語寫，每個 20 字以內，方向各不相同。`:''}`);
   return P.join('\n\n');
 }
 function buildMsgs(s){
@@ -721,6 +756,7 @@ function applyState(s,st){
   const C=[],t=s.state;
   if(!st||typeof st!=='object')return C;
   const set=(k,label)=>{const v=str(st[k]);if(v&&v!==t[k]){t[k]=v;if(label)C.push({t:label+v})}};
+  const pn=str(st.player_name).slice(0,12);if(pn&&!s.user.name.trim()){s.user.name=pn;C.push({t:'主角名字：'+pn})}
   set('time');set('location','前往：');set('identity','身分：');set('reputation','名聲：');
   const g=str(st.goal);if(g&&g!==t.goal){t.goal=g;C.push({t:'新目標'})}
   for(const x of (Array.isArray(st.items_remove)?st.items_remove:[])){const v=str(x);const i=t.items.findIndex(y=>y===v||y.includes(v)||v.includes(y));if(v&&i>-1){C.push({t:'失去：'+t.items[i],k:'down'});t.items.splice(i,1)}}
@@ -942,6 +978,7 @@ function openPicker(){
   $$('input[name=pkg]').forEach(r=>r.checked=r.value===S.prefs.gender);
   $$('input[name=pkr]').forEach(r=>r.checked=r.value===S.prefs.romance);
   $$('input[name=pke]').forEach(r=>r.checked=r.value===S.prefs.endings);
+  $('#pkName').value=S.prefs.name||'';
   $('#picker').hidden=false;$('#pkGrid .tpl').focus();
 }
 function closePicker(){$('#picker').hidden=true}
@@ -1062,8 +1099,8 @@ $('#avFile').addEventListener('change',e=>{
 $('#avDel').onclick=()=>{cur().lead.avatar='';save();fillForm();renderAll()};
 $('#pkGrid').addEventListener('click',e=>{
   const b=e.target.closest('.tpl');if(!b)return;closePicker();
-  if(b.dataset.k==='blank'){const s=norm(blankStory());s.user.gender=S.prefs.gender;s.user.romance=S.prefs.romance;s.opts.endings=S.prefs.endings;addStory(s);openSheet('world');toast('先寫下世界和你的身分，再按「開始故事」')}
-  else{const t=TPL[+b.dataset.k];addStory(fromTplData(t.d,S.prefs.gender,S.prefs.romance,S.prefs.endings));toast(`進入「${t.d.world.name}」`)}
+  if(b.dataset.k==='blank'){const s=norm(blankStory());S.prefs.name=$('#pkName').value.trim();s.user.gender=S.prefs.gender;s.user.romance=S.prefs.romance;s.opts.endings=S.prefs.endings;s.user.name=S.prefs.name;addStory(s);openSheet('world');toast('先寫下世界和你的身分，再按「開始故事」')}
+  else{const t=TPL[+b.dataset.k];S.prefs.name=$('#pkName').value.trim();save();addStory(fromTplData(t.d,S.prefs.gender,S.prefs.romance,S.prefs.endings,S.prefs.name));toast(`進入「${t.d.world.name}」`)}
 });
 $('#pkGender').addEventListener('change',e=>{S.prefs.gender=e.target.value;save()});
 $('#pkRom').addEventListener('change',e=>{S.prefs.romance=e.target.value;save()});
